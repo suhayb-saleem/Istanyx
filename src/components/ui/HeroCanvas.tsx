@@ -28,14 +28,24 @@ function DataNode({ position, scale = 0.06 }: { position: [number, number, numbe
   const ref = useRef<THREE.Mesh>(null);
   const timeRef = useRef(0);
   const seed = useMemo(() => position[0] * 7 + position[1] * 13 + position[2] * 19, [position]);
-  const speed = useMemo(() => 0.3 + pseudoRandom(seed) * 0.5, [seed]);
-  const offset = useMemo(() => pseudoRandom(seed + 1) * Math.PI * 2, [seed]);
+  const speedY = useMemo(() => 0.25 + pseudoRandom(seed) * 0.35, [seed]);
+  const speedX = useMemo(() => 0.15 + pseudoRandom(seed + 1) * 0.25, [seed]);
+  const speedZ = useMemo(() => 0.2 + pseudoRandom(seed + 2) * 0.3, [seed]);
+  const offsetY = useMemo(() => pseudoRandom(seed + 3) * Math.PI * 2, [seed]);
+  const offsetX = useMemo(() => pseudoRandom(seed + 4) * Math.PI * 2, [seed]);
+  const offsetZ = useMemo(() => pseudoRandom(seed + 5) * Math.PI * 2, [seed]);
 
   useFrame((_state, delta) => {
     if (ref.current) {
       timeRef.current += delta;
-      ref.current.position.y = position[1] + Math.sin(timeRef.current * speed + offset) * 0.15;
-      ref.current.rotation.y += delta * 0.5;
+      // Multi-axis organic floating
+      ref.current.position.y = position[1] + Math.sin(timeRef.current * speedY + offsetY) * 0.12;
+      ref.current.position.x = position[0] + Math.cos(timeRef.current * speedX + offsetX) * 0.08;
+      ref.current.position.z = position[2] + Math.sin(timeRef.current * speedZ + offsetZ) * 0.08;
+      
+      // Multi-axis rotation
+      ref.current.rotation.x += delta * (0.15 + pseudoRandom(seed) * 0.25);
+      ref.current.rotation.y += delta * (0.2 + pseudoRandom(seed + 1) * 0.25);
     }
   });
 
@@ -79,31 +89,43 @@ function SegmentedRing({
   const currentEmissive = useRef(emissiveIntensity);
   const currentOpacity = useRef(0.35);
 
+  const timeRef = useRef(0);
+  const seed = useMemo(() => radius * 11 + rotationSpeed * 17, [radius, rotationSpeed]);
+
   useFrame((_state, delta) => {
+    timeRef.current += delta;
     const isHovered = interactionState.hovered;
 
-    // Smoothly interpolate speed: 3x boost on hover
-    const targetSpeed = isHovered ? rotationSpeed * 3 : rotationSpeed;
-    currentSpeed.current += (targetSpeed - currentSpeed.current) * 0.04;
+    // Smoothly interpolate speed: 3.5x boost on hover (using delta-aware lerp)
+    const targetSpeed = isHovered ? rotationSpeed * 3.5 : rotationSpeed;
+    currentSpeed.current += (targetSpeed - currentSpeed.current) * 5 * delta;
 
     // Smoothly interpolate glow: brighter on hover
     const targetEmissive = isHovered ? emissiveIntensity * 2.5 : emissiveIntensity;
-    currentEmissive.current += (targetEmissive - currentEmissive.current) * 0.05;
+    currentEmissive.current += (targetEmissive - currentEmissive.current) * 6 * delta;
 
     // Ring opacity boost on hover
-    const targetOpacity = isHovered ? 0.6 : 0.35;
-    currentOpacity.current += (targetOpacity - currentOpacity.current) * 0.05;
+    const targetOpacity = isHovered ? 0.65 : 0.35;
+    currentOpacity.current += (targetOpacity - currentOpacity.current) * 6 * delta;
 
     if (groupRef.current) {
       groupRef.current.rotation.z += delta * currentSpeed.current;
 
-      // Subtle tilt toward cursor on hover
-      if (isHovered) {
-        const tiltX = mouseState.y * 0.15;
-        const tiltY = mouseState.x * 0.15;
-        groupRef.current.rotation.x += (tilt[0] + tiltX - groupRef.current.rotation.x) * 0.03;
-        groupRef.current.rotation.y += (tilt[1] + tiltY - groupRef.current.rotation.y) * 0.03;
-      }
+      // Ambient magnetic sway: slow swaying wave (different phases for each ring)
+      const swaySpeed = 0.4 + pseudoRandom(seed) * 0.3;
+      const swayX = Math.sin(timeRef.current * swaySpeed + seed) * 0.035;
+      const swayY = Math.cos(timeRef.current * swaySpeed * 0.8 + seed) * 0.035;
+
+      // Mouse interactive tilt coordinates
+      const mouseTiltX = isHovered ? mouseState.y * 0.16 : 0;
+      const mouseTiltY = isHovered ? mouseState.x * 0.16 : 0;
+
+      // Interpolate rotation.x, y smoothly
+      const targetRotX = tilt[0] + swayX + mouseTiltX;
+      const targetRotY = tilt[1] + swayY + mouseTiltY;
+
+      groupRef.current.rotation.x += (targetRotX - groupRef.current.rotation.x) * 4 * delta;
+      groupRef.current.rotation.y += (targetRotY - groupRef.current.rotation.y) * 4 * delta;
     }
 
     if (torusMat.current) {
@@ -177,18 +199,23 @@ function EnergyPulse() {
   useFrame((_state, delta) => {
     timeRef.current += delta;
 
+    // Easing out cubic curve for organic, cinematic pulse dissipation
+    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
     // ── Idle ambient pulses (always running) ──
     if (idleRef1.current) {
-      const t1 = (timeRef.current * 0.15) % 1;
-      const scale = 0.28 + t1 * 1.0;
+      const t1 = (timeRef.current * 0.12) % 1; // Slightly slower, more breathing-like
+      const easedT = easeOutCubic(t1);
+      const scale = 0.28 + easedT * 1.1;
       idleRef1.current.scale.setScalar(scale);
-      (idleRef1.current.material as THREE.MeshStandardMaterial).opacity = (1 - t1) * 0.05;
+      (idleRef1.current.material as THREE.MeshStandardMaterial).opacity = (1 - easedT) * 0.05;
     }
     if (idleRef2.current) {
-      const t2 = ((timeRef.current * 0.15 + 0.5) % 1);
-      const scale = 0.28 + t2 * 1.0;
+      const t2 = ((timeRef.current * 0.12 + 0.5) % 1);
+      const easedT = easeOutCubic(t2);
+      const scale = 0.28 + easedT * 1.1;
       idleRef2.current.scale.setScalar(scale);
-      (idleRef2.current.material as THREE.MeshStandardMaterial).opacity = (1 - t2) * 0.04;
+      (idleRef2.current.material as THREE.MeshStandardMaterial).opacity = (1 - easedT) * 0.04;
     }
 
     // ── Click-triggered pulses ──
@@ -215,9 +242,10 @@ function EnergyPulse() {
         return;
       }
       const t = elapsed / duration;
-      const scale = 0.24 + t * 1.1;
+      const easedT = easeOutCubic(t);
+      const scale = 0.24 + easedT * 1.2;
       mesh.scale.setScalar(scale);
-      (mesh.material as THREE.MeshStandardMaterial).opacity = (1 - t) * 0.12;
+      (mesh.material as THREE.MeshStandardMaterial).opacity = (1 - easedT) * 0.15;
     });
 
     // Clean old pulses
@@ -282,11 +310,34 @@ function EnergyPulse() {
 function ScanningBeams() {
   const group = useRef<THREE.Group>(null);
   const timeRef = useRef(0);
+  const light1Ref = useRef<THREE.SpotLight>(null);
+  const light2Ref = useRef<THREE.SpotLight>(null);
+  const mat1Ref = useRef<THREE.MeshStandardMaterial>(null);
+  const mat2Ref = useRef<THREE.MeshStandardMaterial>(null);
 
   useFrame((_state, delta) => {
     timeRef.current += delta;
     if (group.current) {
-      group.current.rotation.y = timeRef.current * 0.2;
+      // Slow pendulum sweep back and forth
+      group.current.rotation.y = Math.sin(timeRef.current * 0.15) * 0.8;
+      // Subtle X-axis pitch oscillation for organic 3D scanning motion
+      group.current.rotation.x = Math.cos(timeRef.current * 0.2) * 0.15;
+    }
+
+    if (light1Ref.current) {
+      light1Ref.current.intensity = 4.0 + Math.sin(timeRef.current * 1.8) * 1.2;
+    }
+    if (light2Ref.current) {
+      light2Ref.current.intensity = 3.0 + Math.cos(timeRef.current * 1.4) * 0.8;
+    }
+
+    if (mat1Ref.current) {
+      mat1Ref.current.opacity = 0.12 + Math.sin(timeRef.current * 1.8) * 0.06;
+      mat1Ref.current.emissiveIntensity = 2.0 + Math.sin(timeRef.current * 1.8) * 0.5;
+    }
+    if (mat2Ref.current) {
+      mat2Ref.current.opacity = 0.08 + Math.cos(timeRef.current * 1.4) * 0.04;
+      mat2Ref.current.emissiveIntensity = 1.5 + Math.cos(timeRef.current * 1.4) * 0.4;
     }
   });
 
@@ -294,6 +345,7 @@ function ScanningBeams() {
     <group ref={group}>
       {/* Primary scanning beam */}
       <spotLight
+        ref={light1Ref}
         position={[0, 0, 0]}
         target-position={[3, 1, 0]}
         angle={0.06}
@@ -304,6 +356,7 @@ function ScanningBeams() {
       />
       {/* Secondary scanning beam — opposite direction */}
       <spotLight
+        ref={light2Ref}
         position={[0, 0, 0]}
         target-position={[-3, -0.5, 1]}
         angle={0.04}
@@ -316,6 +369,7 @@ function ScanningBeams() {
       <mesh rotation={[0, 0, Math.PI / 2]} position={[1.5, 0.5, 0]}>
         <cylinderGeometry args={[0, 0.008, 3, 4]} />
         <meshStandardMaterial
+          ref={mat1Ref}
           color="#2BAA7A"
           emissive="#2BAA7A"
           emissiveIntensity={2}
@@ -326,6 +380,7 @@ function ScanningBeams() {
       <mesh rotation={[0, Math.PI, Math.PI / 2.5]} position={[-1.2, -0.3, 0.5]}>
         <cylinderGeometry args={[0, 0.006, 2.5, 4]} />
         <meshStandardMaterial
+          ref={mat2Ref}
           color="#D6B36A"
           emissive="#D6B36A"
           emissiveIntensity={1.5}
@@ -436,6 +491,24 @@ function SegmentedShell() {
     if (groupRef.current) {
       groupRef.current.rotation.y -= delta * 0.06;
       groupRef.current.rotation.x += delta * 0.03;
+
+      const children = groupRef.current.children;
+      for (let i = 0; i < children.length; i++) {
+        const mesh = children[i] as THREE.Mesh;
+        if (mesh && panels[i]) {
+          const basePos = panels[i].position;
+          const breathingAmp = 0.06;
+          const breathingSpeed = 1.0;
+          const phaseOffset = i * 0.3;
+          const factor = 1.0 + Math.sin(timeRef.current * breathingSpeed + phaseOffset) * breathingAmp;
+          
+          mesh.position.set(
+            basePos[0] * factor,
+            basePos[1] * factor,
+            basePos[2] * factor
+          );
+        }
+      }
     }
   });
 
@@ -509,8 +582,14 @@ function IntelligenceCore() {
       }
     }
 
-    groupRef.current.rotation.x = dragRotation.current.x;
+    // Add slow, gentle X and Z axis floating magnetic sway to the core
+    const time = _state.clock.getElapsedTime();
+    const swayX = Math.sin(time * 0.3) * 0.05;
+    const swayZ = Math.cos(time * 0.25) * 0.04;
+
+    groupRef.current.rotation.x = dragRotation.current.x + swayX;
     groupRef.current.rotation.y = dragRotation.current.y + autoRotY.current;
+    groupRef.current.rotation.z = swayZ;
   });
 
   return (
@@ -540,15 +619,20 @@ function CameraRig() {
   const target = useRef(new THREE.Vector3(0, 0, 6.8));
   const current = useRef(new THREE.Vector3(0, 0, 6.8));
 
-  useFrame((state) => {
-    // Subtle camera offset based on mouse position
-    target.current.x = mouseState.x * 0.3;
-    target.current.y = mouseState.y * 0.2;
+  useFrame((state, delta) => {
+    // Subtle camera offset based on mouse position combined with a slow clock-based drift
+    const time = state.clock.getElapsedTime();
+    const driftX = Math.sin(time * 0.18) * 0.15;
+    const driftY = Math.cos(time * 0.13) * 0.1;
+
+    target.current.x = mouseState.x * 0.3 + driftX;
+    target.current.y = mouseState.y * 0.2 + driftY;
     target.current.z = 6.8;
 
-    // Smooth spring interpolation
-    current.current.x += (target.current.x - current.current.x) * 0.02;
-    current.current.y += (target.current.y - current.current.y) * 0.02;
+    // Smooth spring interpolation (frame rate independent lerping)
+    const lerpFactor = 1 - Math.exp(-2.5 * delta);
+    current.current.x += (target.current.x - current.current.x) * lerpFactor;
+    current.current.y += (target.current.y - current.current.y) * lerpFactor;
 
     state.camera.position.x = current.current.x;
     state.camera.position.y = current.current.y;
