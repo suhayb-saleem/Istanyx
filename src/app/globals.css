@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════
+   DARK THEME (Default)
+   ═══════════════════════════════════════════ */
+:root {
+  --obsidian: #0d0f12;
+  --midnight-emerald: #081A17;
+  --emerald-accent: #0F3D34;
+  --premium-gold: #D6B36A;
+  --soft-amber: #B8873A;
+  --frost-white: #F5F1E8;
+
+  --hero-gradient: linear-gradient(135deg, #0F3D34 0%, #1C2B45 40%, #5B3C88 75%, #D6B36A 100%);
+  --accent-glow: linear-gradient(90deg, #0F3D34, #2BAA7A, #D6B36A);
+
+  /* Section-aware lighting — dynamically updated by useSectionLighting */
+  --section-glow-r: 43;
+  --section-glow-g: 170;
+  --section-glow-b: 122;
+  --section-glow-intensity: 0.08;
+  --section-glow-secondary-r: 214;
+  --section-glow-secondary-g: 179;
+  --section-glow-secondary-b: 106;
+
+  /* Environment cursor glow position — updated by EnvironmentSystem */
+  --cursor-x: 50%;
+  --cursor-y: 50%;
+}
+
+:root {
+  --color-obsidian: var(--obsidian);
+  --color-midnight-emerald: var(--midnight-emerald);
+  --color-emerald-accent: var(--emerald-accent);
+  --color-premium-gold: var(--premium-gold);
+  --color-soft-amber: var(--soft-amber);
+  --color-frost-white: var(--frost-white);
+
+  --background-image-hero-gradient: var(--hero-gradient);
+  --background-image-accent-glow: var(--accent-glow);
+
+  --font-satoshi: var(--font-satoshi), sans-serif;
+  --font-inter: var(--font-inter), sans-serif;
+}
+
+/* Base Styles */
+body {
+  position: relative;
+  background-color: var(--obsidian);
+  color: var(--frost-white);
+  font-family: var(--font-inter);
+  font-size: clamp(15px, 0.3vw + 14px, 16px);
+  line-height: 1.45;
+  overflow-x: hidden;
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+/* Grid and volumetric overlays removed — clean dark background.
+   Cursor glow is provided by EnvironmentSystem. */
+
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+a, button, input, textarea, select {
+  cursor: auto;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: var(--font-satoshi);
+}
+
+/* ═══════════════════════════════════════════
+   GLASSMORPHISM — Enhanced with chromatic edge
+   ═══════════════════════════════════════════ */
+.glass-panel {
+  background: rgba(8, 26, 23, 0.4);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(214, 179, 106, 0.15);
+  box-shadow:
+    0 4px 30px rgba(0, 0, 0, 0.1),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.06),
+    0 0 0.5px rgba(43, 170, 122, 0.15),
+    0.5px 0 0.5px rgba(214, 179, 106, 0.08),
+    -0.5px 0 0.5px rgba(91, 60, 136, 0.08);
+  transition: background 0.5s ease, border-color 0.4s ease, box-shadow 0.5s ease;
+}
+
+.glass-panel:hover {
+  border-color: rgba(214, 179, 106, 0.3);
+  box-shadow:
+    0 8px 40px rgba(0, 0, 0, 0.15),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.08),
+    0 0 1px rgba(43, 170, 122, 0.2),
+    1px 0 1px rgba(214, 179, 106, 0.12),
+    -1px 0 1px rgba(91, 60, 136, 0.12);
+}
+
+/* ═══════════════════════════════════════════
+   VOLUMETRIC LIGHTING UTILITIES
+   ═══════════════════════════════════════════ */
+.volumetric-glow {
+  position: relative;
+}
+
+.volumetric-glow::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 60% 40% at 50% 50%,
+    rgba(var(--section-glow-r), var(--section-glow-g), var(--section-glow-b), 0.06),
+    transparent 70%
+  );
+  z-index: 0;
+  transition: background 1.8s ease;
+}
+
+.section-fog {
+  position: relative;
+}
+
+.section-fog::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 8, 9, 0.3),
+    transparent 25%,
+    transparent 75%,
+    rgba(7, 8, 9, 0.25)
+  );
+  z-index: 1;
+}
+
+.depth-haze {
+  position: relative;
+}
+
+.depth-haze::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 35%;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(7, 8, 9, 0.5),
+    rgba(7, 8, 9, 0.1) 50%,
+    transparent
+  );
+  z-index: 1;
+}
+
+/* ═══════════════════════════════════════════
+   BG-GRAIN — Disabled (was causing pixelated look)
+   The class is kept so layout.tsx doesn't break,
+   but the noisy SVG texture is removed entirely.
+   ═══════════════════════════════════════════ */
+.bg-grain {
+  position: relative;
+}
+
+/* ═══════════════════════════════════════════
+   LENIS SMOOTH SCROLLING
+   ═══════════════════════════════════════════ */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-scroll-container] {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-default [data-scroll-container] {
+  scroll-behavior: auto !important;
+}
+
+/* Hide scrollbar */
+::-webkit-scrollbar {
+  width: 0px;
+  background: transparent;
+}
+
+/* ═══════════════════════════════════════════
+   REDUCED MOTION — Accessibility
+   ═══════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
