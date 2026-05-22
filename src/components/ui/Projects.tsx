@@ -69,13 +69,13 @@ const projectMoods: Record<string, ProjectMood> = {
 };
 
 const projects = [
-  { id: "nova-ai", name: "NOVA AI", type: "AI Analytics Platform", image: "/nova_ai.png", description: "Holographic dashboard system for predictive market analytics and enterprise intelligence." },
-  { id: "aurel", name: "AUREL", type: "Luxury Architecture Studio", image: "/aurel_arch.png", description: "Cinematic spatial web experience for premium real estate and architectural visualization." },
-  { id: "synq", name: "SYNQ", type: "Fintech Intelligence", image: "/synq_fintech.png", description: "Advanced futuristic finance UI mapping global transactions in real-time." },
-  { id: "velora", name: "VELORA", type: "Healthcare Intelligence", image: "/velora_health.png", description: "Clean medical operating system for robotic surgery and patient data intelligence." },
-  { id: "orvex", name: "ORVEX", type: "Robotics & Automation", image: "/orvex_robotics.png", description: "Industrial interface for automated factory floor robotics and smart manufacturing." },
-  { id: "nexara", name: "NEXARA", type: "Enterprise SaaS Platform", image: "/nexara_saas.png", description: "Next-generation enterprise resource platform with intelligent workflow automation." },
-  { id: "lumina", name: "LUMINA", type: "Luxury E-Commerce", image: "/lumina_ecommerce.png", description: "Premium digital retail experience with spatial product visualization and AI curation." },
+  { id: "nova-ai", name: "NOVA AI", type: "Cognitive AI Platform", image: "/nova_ai.png", description: "Enterprise AI analytics engine processing over 250M daily data streams with real-time vector embeddings and predictive intelligence models." },
+  { id: "aurel", name: "AUREL", type: "Spatial Architecture App", image: "/aurel_arch.png", description: "Immersive 3D spatial web application for a premier real estate firm, delivering 60 FPS architectural walkthroughs and interactive layout modifications." },
+  { id: "synq", name: "SYNQ", type: "Fintech Data Core", image: "/synq_fintech.png", description: "High-throughput financial intelligence dashboard integrating global transactional ledger feeds, reducing anomaly detection latency to <45ms." },
+  { id: "velora", name: "VELORA", type: "Clinical Telemetry Interface", image: "/velora_health.png", description: "Clinical operating suite interface integrated with robotic-assisted surgery telemetry, handling high-fidelity data feeds with zero-jitter performance." },
+  { id: "orvex", name: "ORVEX", type: "Robotic IoT Orchestrator", image: "/orvex_robotics.png", description: "Industrial IoT automation dashboard monitoring 12,000+ telemetry points across automated factory assemblies to optimize floor planning." },
+  { id: "nexara", name: "NEXARA", type: "Enterprise SaaS Engine", image: "/nexara_saas.png", description: "Next-gen enterprise SaaS orchestration engine automating administrative resource routing and reducing task execution times by 40%." },
+  { id: "lumina", name: "LUMINA", type: "Immersive E-Commerce Platform", image: "/lumina_ecommerce.png", description: "High-conversion digital retail experience with 3D product simulation, dynamic styling nodes, and personal AI-driven purchasing guides." },
 ];
 
 const TOTAL = projects.length;
@@ -130,9 +130,9 @@ function ProjectCard({
 
   // Depth-dependent visual styles
   const depthStyles: Record<string, React.CSSProperties> = {
-    active: { opacity: 1, filter: "blur(0px) brightness(1)" },
-    adjacent: { opacity: 0.5, filter: "blur(2px) brightness(0.7)" },
-    far: { opacity: 0.15, filter: "blur(6px) brightness(0.4)" },
+    active: { opacity: 1, filter: "brightness(1)" },
+    adjacent: { opacity: 0.5, filter: "brightness(0.7)" },
+    far: { opacity: 0.15, filter: "brightness(0.4)" },
   };
 
   return (
@@ -232,17 +232,15 @@ function ProjectCard({
 /* ─── Arrow Button ─── */
 function ArrowButton({ direction, onClick }: { direction: "up" | "down"; onClick: () => void }) {
   return (
-    <motion.button
+    <button
       onClick={onClick}
-      whileHover={{ scale: 1.15 }}
-      whileTap={{ scale: 0.9 }}
-      className="w-10 h-10 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-xl flex items-center justify-center text-frost-white/50 hover:text-frost-white/90 hover:border-premium-gold/30 transition-colors duration-300"
+      className="w-10 h-10 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-md flex items-center justify-center text-frost-white/50 hover:text-frost-white/90 hover:border-premium-gold/30 hover:scale-110 active:scale-95 transition-all duration-300"
       aria-label={`Go to ${direction === "up" ? "previous" : "next"} project`}
     >
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className={direction === "down" ? "rotate-180" : ""}>
         <path d="M7 12V2M7 2L2.5 6.5M7 2L11.5 6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-    </motion.button>
+    </button>
   );
 }
 
@@ -363,8 +361,7 @@ export function Projects() {
       style={{ background: currentMood.bgGradient }}
     >
       <div className="absolute left-[6vw] top-[12vh] z-20">
-        <div className="text-emerald-accent/70 text-[10px] font-mono tracking-[0.5em]">WORK</div>
-        <h2 className="text-3xl md:text-4xl font-heading font-black text-frost-white mt-3">
+        <h2 className="text-3xl md:text-4xl font-heading font-black text-frost-white">
           Selected Projects
         </h2>
       </div>
@@ -472,13 +469,11 @@ export function Projects() {
                 i === activeIndex ? (
                   <div key={i} className="h-5 w-2.5 rounded-full opacity-0 pointer-events-none" aria-hidden />
                 ) : (
-                  <motion.button
+                  <button
                     key={i}
                     onClick={() => handleDotClick(i)}
                     aria-label={`Go to project ${i + 1}`}
-                    className="h-5 w-2.5 rounded-full bg-white/14 ring-1 ring-inset ring-white/10 shadow-[0_0_8px_rgba(214,179,106,0.06)] relative z-20"
-                    whileHover={{ scale: 1.15, x: -2 }}
-                    whileTap={{ scale: 0.92 }}
+                    className="h-5 w-2.5 rounded-full bg-white/14 ring-1 ring-inset ring-white/10 shadow-[0_0_8px_rgba(214,179,106,0.06)] relative z-20 hover:scale-110 hover:-translate-x-0.5 active:scale-90 transition-all duration-300"
                   />
                 )
               ))}

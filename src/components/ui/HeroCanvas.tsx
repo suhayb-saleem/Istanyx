@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo, useEffect } from "react";
+import { useRef, useMemo, useEffect, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Lightformer, Environment } from "@react-three/drei";
 import * as THREE from "three";
@@ -363,8 +363,6 @@ function InnerCore() {
           color="#081A17"
           roughness={0.05}
           metalness={1}
-          clearcoat={1}
-          clearcoatRoughness={0.1}
           reflectivity={1}
           envMapIntensity={3}
         />
@@ -445,8 +443,6 @@ function SegmentedShell() {
             transparent
             opacity={0.08 + pseudoRandom(i + 7) * 0.06}
             envMapIntensity={1.5}
-            clearcoat={0.5}
-            clearcoatRoughness={0.2}
             side={THREE.DoubleSide}
           />
         </mesh>
@@ -579,6 +575,21 @@ function Scene() {
 
 /* ─── Default Export for dynamic() import ─── */
 export default function HeroCanvas() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      { rootMargin: "200px" }
+    );
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   // Suppress noisy runtime warnings from three.js/WebGL
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -673,17 +684,21 @@ export default function HeroCanvas() {
   };
 
   return (
-    <Canvas
-      camera={{ position: [0, 0, 6.8], fov: 48 }}
-      dpr={[1, 1.25]}
-      style={{ background: "transparent", cursor: interactionState.dragging ? "grabbing" : "grab" }}
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-    >
-      <Scene />
-    </Canvas>
+    <div ref={containerRef} className="w-full h-full absolute inset-0">
+      {isVisible && (
+        <Canvas
+          camera={{ position: [0, 0, 6.8], fov: 48 }}
+          dpr={[1, 1.25]}
+          style={{ background: "transparent", cursor: interactionState.dragging ? "grabbing" : "grab" }}
+          onPointerEnter={handlePointerEnter}
+          onPointerLeave={handlePointerLeave}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+        >
+          <Scene />
+        </Canvas>
+      )}
+    </div>
   );
 }

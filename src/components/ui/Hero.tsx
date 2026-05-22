@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { useEffect, useRef, useCallback } from "react";
 import { AmbientBackground } from "./AmbientBackground";
 import { RevealText, RevealLine } from "./RevealText";
+import { MagneticButton } from "./MagneticButton";
 
 /* ─── Lazy load the entire 3D canvas to prevent route-transition lag ─── */
 const HeroCanvas = dynamic(() => import("./HeroCanvas"), {
@@ -31,21 +32,24 @@ export function Hero() {
 
   // Parallax animation loop
   const animateParallax = useCallback(function tick() {
-    // Smooth spring interpolation
-    smoothMouse.current.x += (mouseRef.current.x - smoothMouse.current.x) * 0.04;
-    smoothMouse.current.y += (mouseRef.current.y - smoothMouse.current.y) * 0.04;
+    const diffX = mouseRef.current.x - smoothMouse.current.x;
+    const diffY = mouseRef.current.y - smoothMouse.current.y;
+    
+    // Only update DOM if mouse actually moved enough
+    if (Math.abs(diffX) > 0.001 || Math.abs(diffY) > 0.001) {
+      smoothMouse.current.x += diffX * 0.04;
+      smoothMouse.current.y += diffY * 0.04;
 
-    const mx = smoothMouse.current.x;
-    const my = smoothMouse.current.y;
+      const mx = smoothMouse.current.x;
+      const my = smoothMouse.current.y;
 
-    // Apply parallax to text layer (subtle, 3px max)
-    if (textRef.current) {
-      textRef.current.style.transform = `translate(${mx * 3}px, ${my * 2}px)`;
-    }
+      if (textRef.current) {
+        textRef.current.style.transform = `translate(${mx * 3}px, ${my * 2}px)`;
+      }
 
-    // Apply parallax to background (opposite direction for depth, 8px max)
-    if (bgRef.current) {
-      bgRef.current.style.transform = `translate(${-mx * 8}px, ${-my * 5}px)`;
+      if (bgRef.current) {
+        bgRef.current.style.transform = `translate(${-mx * 8}px, ${-my * 5}px)`;
+      }
     }
 
     rafId.current = requestAnimationFrame(tick);
@@ -96,36 +100,42 @@ export function Hero() {
               delay={0.5}
               duration={0.9}
               staggerDelay={0.06}
-              className="relative z-30 text-3xl md:text-5xl lg:text-6xl font-black font-heading leading-[0.96] tracking-[-0.04em] text-balance max-w-[16ch] pr-2 drop-shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
+              className="relative z-30 text-3xl md:text-5xl lg:text-6xl font-black font-heading leading-[0.96] tracking-[-0.04em] text-balance max-w-[20ch] pr-2 drop-shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
             >
-              Designing intelligent systems for the future of business.
+              Architecting the Next Era of Enterprise Intelligence.
             </RevealText>
           </motion.div>
-
+ 
           <RevealLine delay={0.9} duration={0.8}>
             <p className="text-base md:text-lg text-frost-white/60 max-w-xl font-light tracking-wide leading-relaxed">
-              We are a futuristic intelligence company blending cinematic digital experiences with advanced AI architecture.
+              Istanyx is an elite digital engineering agency. We build bespoke cognitive AI pipelines, hyper-optimized WebGL interfaces, and scalable enterprise architectures that drive measurable growth for global brands.
             </p>
           </RevealLine>
-
+ 
           <RevealLine delay={1.1} duration={0.8}>
             <div className="flex flex-wrap gap-3.5 mt-2">
-              <Link href="/contact" className="block">
-                <button
-                  data-cursor="button"
-                  className="interactive relative overflow-hidden group px-7 py-3.5 rounded-full bg-emerald-accent/20 border border-emerald-accent text-frost-white text-sm font-medium tracking-[0.22em] uppercase shadow-[0_0_20px_rgba(15,61,52,0.5)] hover:shadow-[0_0_30px_rgba(43,170,122,0.6)] transition-all duration-500"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-emerald-accent via-premium-gold to-emerald-accent opacity-0 group-hover:opacity-20 transition-opacity duration-500 bg-[length:200%_auto]"></div>
-                  <span className="relative z-10">Initiate Sequence</span>
-                </button>
-              </Link>
-
-              <button
-                data-cursor="button"
-                className="interactive px-7 py-3.5 rounded-full border border-frost-white/20 text-frost-white text-sm font-medium tracking-[0.22em] uppercase hover:bg-frost-white/5 transition-all duration-300"
-              >
-                Explore Work
-              </button>
+              <MagneticButton magneticStrength={6}>
+                <Link href="/contact" className="block">
+                  <button
+                    className="interactive relative overflow-hidden group px-7 py-3.5 rounded-full bg-emerald-accent/20 border border-emerald-accent text-frost-white text-sm font-medium tracking-[0.22em] uppercase shadow-[0_0_20px_rgba(15,61,52,0.5)] hover:shadow-[0_0_40px_rgba(43,170,122,0.6)] hover:border-premium-gold/50 transition-all duration-500"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-premium-gold/15 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-in-out pointer-events-none"></div>
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-accent via-emerald-accent to-emerald-accent opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none"></div>
+                    <span className="relative z-10">Initiate Sequence</span>
+                  </button>
+                </Link>
+              </MagneticButton>
+ 
+              <MagneticButton magneticStrength={4}>
+                <Link href="/work" className="block">
+                  <button
+                    className="interactive relative overflow-hidden group px-7 py-3.5 rounded-full border border-frost-white/20 text-frost-white text-sm font-medium tracking-[0.22em] uppercase hover:border-frost-white/50 hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-all duration-500"
+                  >
+                    <div className="absolute inset-0 bg-frost-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+                    <span className="relative z-10">Explore Work</span>
+                  </button>
+                </Link>
+              </MagneticButton>
             </div>
           </RevealLine>
         </div>

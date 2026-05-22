@@ -59,15 +59,18 @@ export function ContactForm() {
             )}
           </div>
 
-          <button className="interactive group relative w-full py-4 mt-2 rounded-full bg-gradient-to-r from-emerald-accent to-emerald-accent/80 text-frost-white font-heading font-bold text-base tracking-[0.15em] uppercase overflow-hidden transition-all duration-500 hover:shadow-[0_0_40px_rgba(43,170,122,0.5)]">
-            <div className="absolute inset-0 bg-premium-gold/20 translate-y-[100%] group-hover:translate-y-0 transition-transform duration-500 ease-in-out"></div>
+          <motion.button 
+            whileTap={{ scale: 0.98 }}
+            className="interactive group relative w-full py-4 mt-2 rounded-full bg-gradient-to-r from-emerald-accent to-emerald-accent/80 text-frost-white font-heading font-bold text-base tracking-[0.15em] uppercase overflow-hidden transition-all duration-500 hover:shadow-[0_0_40px_rgba(43,170,122,0.5)] hover:border-premium-gold/50 border border-transparent"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-premium-gold/30 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-in-out pointer-events-none"></div>
             <span className="relative z-10 flex items-center justify-center gap-3">
               Send Message
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="transform group-hover:translate-x-2 transition-transform duration-300">
                 <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </span>
-          </button>
+          </motion.button>
         </form>
       </div>
     </div>

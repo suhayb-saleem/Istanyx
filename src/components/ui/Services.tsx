@@ -7,32 +7,32 @@ import { RevealText } from "./RevealText";
 /* ─── Services ─── */
 const services = [
   { 
-    title: "AI Solutions", 
-    description: "Custom intelligence systems designed to automate workflows and enhance decision making.", 
+    title: "Cognitive AI Systems", 
+    description: "Bespoke neural pipelines, custom agentic workflows, and semantic RAG systems engineered to automate complex reasoning and operations.", 
     iconColorHex: "#34D399",
     icon: '<path fill="currentColor" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>'
   },
   { 
-    title: "Web Platforms", 
-    description: "Cinematic digital experiences built on modern frameworks with spatial design.", 
+    title: "High-Fidelity Platforms", 
+    description: "Immersive web products combining Next.js performance with interactive WebGL rendering, custom math models, and fluid layouts.", 
     iconColorHex: "#60A5FA",
     icon: '<path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>'
   },
   { 
-    title: "Product Design", 
-    description: "Premium interfaces focusing on human-computer interaction and beautiful aesthetics.", 
+    title: "Product Engineering", 
+    description: "State-of-the-art interface engineering focusing on human-computer interaction, fluid micro-motion, and reusable design systems.", 
     iconColorHex: "#C084FC",
     icon: '<path fill="currentColor" d="M12 2l-5.5 9h11L12 2zm0 3.84L13.93 9h-3.87L12 5.84zM2 13h20v8H2v-8zm2 2v4h16v-4H4z"/>'
   },
   { 
-    title: "Automation", 
-    description: "Workflow automation integrating deeply with enterprise operations and pipelines.", 
+    title: "Intelligent Automation", 
+    description: "Robust enterprise pipeline orchestration, distributed databases, cloud architecture, and end-to-end telemetry systems.", 
     iconColorHex: "#FB923C",
     icon: '<path fill="currentColor" d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>'
   },
   { 
-    title: "Strategy", 
-    description: "Consulting on the future of digital architecture and intelligence scaling.", 
+    title: "Systems Architecture", 
+    description: "Technical roadmaps, infrastructure reviews, scalability blueprints, and system performance tuning for high-load platforms.", 
     iconColorHex: "#F472B6",
     icon: '<path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>'
   },
@@ -79,8 +79,7 @@ function TechPill({ tech }: { tech: { name: string; svg: string } }) {
     <motion.div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="flex-shrink-0 flex items-center gap-3 px-5 py-3 rounded-xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-sm hover:border-emerald-accent/30 hover:bg-white/[0.05] transition-all duration-500 group cursor-default"
-      whileHover={{ y: -4, scale: 1.05 }}
+      className="flex-shrink-0 flex items-center gap-3 px-5 py-3 rounded-xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-sm hover:border-emerald-accent/30 hover:bg-white/[0.05] transition-all duration-500 group cursor-default hover:-translate-y-1 hover:scale-105"
       transition={{ type: "spring", stiffness: 400, damping: 25 }}
     >
       <div className="w-9 h-9 flex-shrink-0">
@@ -173,14 +172,13 @@ function ServiceCard({ service, index }: { service: typeof services[0]; index: n
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30, filter: "blur(4px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.7, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -6 }}
       onMouseMove={handleMouseMove}
       data-cursor="button"
-      className="interactive relative group rounded-[20px] overflow-hidden border border-white/[0.04] bg-[#101216] p-7 md:p-8 flex flex-col gap-6 transition-all duration-500 hover:border-white/[0.08]"
+      className="interactive relative group rounded-[20px] overflow-hidden border border-white/[0.04] bg-[#101216] p-7 md:p-8 flex flex-col gap-6 transition-all duration-500 hover:border-white/[0.08] hover:-translate-y-1.5"
       style={{
         boxShadow: "0 4px 24px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.02)",
       }}
@@ -229,7 +227,7 @@ export function Services() {
             staggerDelay={0.05}
             className="text-3xl md:text-4xl font-heading font-black mb-4"
           >
-            Capabilities
+            Capabilities & Expertise
           </RevealText>
           <motion.div
             initial={{ width: 0 }}

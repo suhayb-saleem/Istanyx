@@ -23,12 +23,41 @@ const satoshi = Outfit({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("http://localhost:3000"),
-  title: "ISTANYX | Engineering Intelligent Digital Experiences",
-  description: "Istanyx is a futuristic intelligence company designing elegant, cinematic, and intelligent systems for the future of business.",
+  metadataBase: new URL("https://istanyx.com"),
+  title: {
+    default: "ISTANYX | Cognitive Systems & High-Fidelity Digital Engineering",
+    template: "%s | ISTANYX",
+  },
+  description: "Istanyx engineers high-performance cognitive systems, advanced enterprise AI architectures, and cinematic, high-fidelity digital experiences for industry leaders.",
+  keywords: [
+    "Cognitive Systems",
+    "Enterprise AI",
+    "Digital Engineering Studio",
+    "Custom AI Solutions",
+    "High-Fidelity Interfaces",
+    "Istanyx",
+    "Software Architecture",
+    "Bespoke Digital Systems",
+    "Next.js Development",
+    "Interactive UI Design",
+  ],
+  authors: [{ name: "Istanyx Engineering" }],
+  creator: "Istanyx",
+  publisher: "Istanyx",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
-    title: "ISTANYX | Engineering Intelligent Digital Experiences",
-    description: "Designing intelligent systems for the future of business.",
+    title: "ISTANYX | Cognitive Systems & High-Fidelity Digital Engineering",
+    description: "Istanyx engineers high-performance cognitive systems, advanced enterprise AI architectures, and cinematic digital experiences.",
     url: "https://istanyx.com",
     siteName: "ISTANYX",
     images: [
@@ -36,11 +65,18 @@ export const metadata: Metadata = {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Istanyx Og Image",
+        alt: "Istanyx - Engineering Intelligent Digital Systems",
       },
     ],
     locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ISTANYX | Cognitive Systems & High-Fidelity Digital Engineering",
+    description: "Istanyx engineers high-performance cognitive systems, advanced enterprise AI architectures, and cinematic digital experiences.",
+    images: ["/og-image.jpg"],
+    creator: "@istanyx",
   },
 };
 
@@ -51,7 +87,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${satoshi.variable}`}>
-      <body className="antialiased bg-obsidian text-frost-white selection:bg-emerald-accent selection:text-frost-white bg-grain">
+      <body className="antialiased bg-obsidian text-frost-white selection:bg-emerald-accent selection:text-frost-white">
         <ThemeProvider>
           <SmoothScrollProvider>
             <AppShell>

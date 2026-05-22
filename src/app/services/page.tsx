@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { Services } from "@/components/ui/Services";
 import { CTA } from "@/components/ui/CTAFooter";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
+
+export const metadata: Metadata = {
+  title: "Services | High-Performance Enterprise Architecture & AI Solutions",
+  description: "Explore our capabilities in Cognitive AI, Immersive Digital Ecosystems, High-Fidelity Design, Advanced Automation, and Digital Transformation Architecture.",
+};
 
 export default function ServicesPage() {
   return (

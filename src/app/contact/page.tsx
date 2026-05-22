@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { ContactForm } from "@/components/ui/ContactForm";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
+
+export const metadata: Metadata = {
+  title: "Contact Us | Initiate System Design Consultation",
+  description: "Connect with the Istanyx intelligence network. Contact our engineering team to start blueprinting your enterprise cognitive systems and interactive platforms.",
+};
 
 export default function ContactPage() {
   return (

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatedLogo } from "./AnimatedLogo";
+import { MagneticButton } from "./MagneticButton";
 
 const navItems = [
   { name: "Home", path: "/" },
@@ -49,11 +50,9 @@ export function Navbar() {
         transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.4 }}
         className="pointer-events-auto"
       >
-        <motion.div
-          animate={{ y: [0, -3, 0] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+        <div
           className={`
-            relative flex items-center gap-2 rounded-2xl backdrop-blur-3xl
+            relative flex items-center gap-2 rounded-2xl backdrop-blur-lg
             transition-all duration-700 ease-out overflow-hidden
             ${isScrolled
               ? "px-2.5 py-1.5 bg-obsidian/60 border border-white/[0.08] shadow-[0_8px_40px_rgba(0,0,0,0.4),0_0_1px_rgba(43,170,122,0.12),inset_0_0.5px_0_rgba(255,255,255,0.06)]"
@@ -70,35 +69,37 @@ export function Navbar() {
           />
 
           {/* ── LOGO AREA with interactive glow ── */}
-          <Link
-            ref={logoAreaRef}
-            href="/"
-            className="interactive relative flex items-center gap-2.5 px-4 py-2 group rounded-xl overflow-hidden"
-            onMouseMove={handleLogoMove}
-            onMouseLeave={handleLogoLeave}
-          >
-            {/* Reactive glow field behind logo */}
-            <div
-              className="absolute inset-0 transition-opacity duration-500 pointer-events-none"
-              style={{
-                opacity: logoGlow.active ? 1 : 0,
-                background: `radial-gradient(120px circle at ${logoGlow.x}% ${logoGlow.y}%, rgba(43,170,122,0.18), rgba(214,179,106,0.08) 40%, transparent 70%)`,
-              }}
-            />
-            {/* Idle ambient glow */}
-            <div
-              className="absolute inset-0 pointer-events-none transition-opacity duration-700"
-              style={{
-                opacity: logoGlow.active ? 0 : 0.4,
-                background: "radial-gradient(ellipse 80% 80% at 50% 50%, rgba(43,170,122,0.06), transparent 70%)",
-              }}
-            />
+          <MagneticButton magneticStrength={3}>
+            <Link
+              ref={logoAreaRef}
+              href="/"
+              className="interactive relative flex items-center gap-2.5 px-4 py-2 group rounded-xl overflow-hidden"
+              onMouseMove={handleLogoMove}
+              onMouseLeave={handleLogoLeave}
+            >
+              {/* Reactive glow field behind logo */}
+              <div
+                className="absolute inset-0 transition-opacity duration-500 pointer-events-none"
+                style={{
+                  opacity: logoGlow.active ? 1 : 0,
+                  background: `radial-gradient(120px circle at ${logoGlow.x}% ${logoGlow.y}%, rgba(43,170,122,0.18), rgba(214,179,106,0.08) 40%, transparent 70%)`,
+                }}
+              />
+              {/* Idle ambient glow */}
+              <div
+                className="absolute inset-0 pointer-events-none transition-opacity duration-700"
+                style={{
+                  opacity: logoGlow.active ? 0 : 0.4,
+                  background: "radial-gradient(ellipse 80% 80% at 50% 50%, rgba(43,170,122,0.06), transparent 70%)",
+                }}
+              />
 
-            <AnimatedLogo className="w-[22px] h-[22px] group-hover:scale-110 transition-transform duration-500 relative z-10" />
-            <span className="relative z-10 font-heading font-bold text-[15px] tracking-[0.28em] text-frost-white/90 group-hover:text-premium-gold transition-colors duration-400">
-              ISTANYX
-            </span>
-          </Link>
+              <AnimatedLogo className="w-[22px] h-[22px] group-hover:scale-110 transition-transform duration-500 relative z-10" />
+              <span className="relative z-10 font-heading font-bold text-[15px] tracking-[0.28em] text-frost-white/90 group-hover:text-premium-gold transition-colors duration-400">
+                ISTANYX
+              </span>
+            </Link>
+          </MagneticButton>
 
           {/* ── Subtle divider ── */}
           <div className="hidden md:block w-[1px] h-5 bg-gradient-to-b from-transparent via-white/10 to-transparent mx-1" />
@@ -110,61 +111,58 @@ export function Navbar() {
               const isHovered = item.path === hoveredPath;
 
               return (
-                <Link
-                  key={item.path}
-                  href={item.path}
-                  onMouseEnter={() => setHoveredPath(item.path)}
-                  onMouseLeave={() => setHoveredPath(null)}
-                  className="interactive relative px-4 py-2 text-[11px] font-medium tracking-[0.22em] uppercase text-frost-white/50 hover:text-frost-white/95 transition-colors duration-300 z-10"
-                >
-                  {item.name}
+                <MagneticButton key={item.path} magneticStrength={4} className="z-10">
+                  <Link
+                    href={item.path}
+                    onMouseEnter={() => setHoveredPath(item.path)}
+                    onMouseLeave={() => setHoveredPath(null)}
+                    className="interactive block relative px-4 py-2 text-[11px] font-medium tracking-[0.22em] uppercase text-frost-white/50 hover:text-frost-white/95 transition-colors duration-300"
+                  >
+                    {item.name}
 
-                  {isActive && !hoveredPath && (
-                    <motion.div
-                      layoutId="navPill"
-                      className="absolute inset-0 rounded-xl -z-10"
-                      style={{
-                        background: "linear-gradient(135deg, rgba(15,61,52,0.3), rgba(43,170,122,0.1))",
-                        border: "1px solid rgba(43,170,122,0.2)",
-                        boxShadow: "0 0 16px rgba(43,170,122,0.12), inset 0 0.5px 0 rgba(255,255,255,0.04)",
-                      }}
-                      transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                    />
-                  )}
+                    {isActive && !hoveredPath && (
+                      <motion.div
+                        layoutId="navPill"
+                        className="absolute inset-0 rounded-xl -z-10"
+                        style={{
+                          background: "linear-gradient(135deg, rgba(15,61,52,0.3), rgba(43,170,122,0.1))",
+                          border: "1px solid rgba(43,170,122,0.2)",
+                          boxShadow: "0 0 16px rgba(43,170,122,0.12), inset 0 0.5px 0 rgba(255,255,255,0.04)",
+                        }}
+                        transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                      />
+                    )}
 
-                  {isHovered && (
-                    <motion.div
-                      layoutId="navPill"
-                      className="absolute inset-0 rounded-xl -z-10"
-                      style={{
-                        background: "linear-gradient(135deg, rgba(214,179,106,0.1), rgba(255,255,255,0.03))",
-                        border: "1px solid rgba(214,179,106,0.18)",
-                        boxShadow: "0 0 14px rgba(214,179,106,0.08), inset 0 0.5px 0 rgba(255,255,255,0.03)",
-                      }}
-                      transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                    />
-                  )}
-                </Link>
+                    {isHovered && (
+                      <motion.div
+                        layoutId="navPill"
+                        className="absolute inset-0 rounded-xl -z-10"
+                        style={{
+                          background: "linear-gradient(135deg, rgba(214,179,106,0.1), rgba(255,255,255,0.03))",
+                          border: "1px solid rgba(214,179,106,0.18)",
+                          boxShadow: "0 0 14px rgba(214,179,106,0.08), inset 0 0.5px 0 rgba(255,255,255,0.03)",
+                        }}
+                        transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                      />
+                    )}
+                  </Link>
+                </MagneticButton>
               );
             })}
           </div>
 
           {/* ── CTA BUTTON ── */}
           <div className="flex items-center pl-1 pr-1">
-            <Link href="/contact">
-              <button className="interactive relative overflow-hidden px-5 py-2 rounded-xl border border-emerald-accent/35 bg-gradient-to-br from-emerald-accent/90 to-[rgba(43,170,122,0.6)] text-frost-white text-[11px] font-semibold tracking-[0.22em] uppercase transition-all duration-400 hover:shadow-[0_0_28px_rgba(43,170,122,0.3)] hover:brightness-110 hover:border-emerald-accent/50">
-                {/* Button sheen */}
-                <div
-                  className="absolute inset-0 pointer-events-none opacity-0 hover:opacity-100 transition-opacity duration-500"
-                  style={{
-                    background: "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.08) 50%, transparent 60%)",
-                  }}
-                />
-                <span className="relative z-10">Contact</span>
-              </button>
-            </Link>
+            <MagneticButton magneticStrength={5}>
+              <Link href="/contact" className="block">
+                <button className="interactive relative overflow-hidden px-5 py-2 rounded-xl border border-emerald-accent/35 bg-gradient-to-br from-emerald-accent/90 to-[rgba(43,170,122,0.6)] text-frost-white text-[11px] font-semibold tracking-[0.22em] uppercase transition-all duration-500 group hover:shadow-[0_0_30px_rgba(43,170,122,0.5)] hover:border-premium-gold/40">
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-premium-gold/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-in-out pointer-events-none"></div>
+                  <span className="relative z-10">Contact</span>
+                </button>
+              </Link>
+            </MagneticButton>
           </div>
-        </motion.div>
+        </div>
       </motion.nav>
     </div>
   );

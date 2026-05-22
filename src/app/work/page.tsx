@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { Projects } from "@/components/ui/Projects";
 import { CTA } from "@/components/ui/CTAFooter";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
+
+export const metadata: Metadata = {
+  title: "Our Work | High-Fidelity Portfolios and Case Studies",
+  description: "Browse the Istanyx portfolio of high-fidelity digital solutions, interactive web architectures, and advanced AI platforms engineered for industry-leading enterprises.",
+};
 
 export default function WorkPage() {
   return (

@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { Process } from "@/components/ui/AboutProcess";
 import { CTA } from "@/components/ui/CTAFooter";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
+
+export const metadata: Metadata = {
+  title: "Our Process | Systems-Flow & Engineering Methodology",
+  description: "Explore the Istanyx development lifecycle, including strategic architecture blueprinting, cognitive intelligence integration, and high-fidelity product engineering.",
+};
 
 export default function ProcessPage() {
   return (

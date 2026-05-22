@@ -22,7 +22,7 @@ function Counter({ from, to, duration = 2, suffix = "" }: { from: number; to: nu
 
 export function Metrics() {
   return (
-    <section className="py-20 border-y border-premium-gold/10 relative bg-obsidian">
+    <article className="py-20 border-y border-premium-gold/10 relative bg-obsidian">
       <div className="container mx-auto px-6 md:px-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 text-center">
           <motion.div 
@@ -32,9 +32,9 @@ export function Metrics() {
             className="glass-panel p-10 rounded-3xl"
           >
             <div className="text-5xl md:text-6xl font-heading font-black text-transparent bg-clip-text bg-gradient-to-br from-emerald-accent to-premium-gold mb-3">
-              <Counter from={0} to={150} suffix="+" />
+              <Counter from={0} to={45} suffix="M+" />
             </div>
-            <p className="text-frost-white/60 tracking-widest uppercase text-sm font-medium">Projects Delivered</p>
+            <p className="text-frost-white/60 tracking-widest uppercase text-sm font-medium">API Requests Orchestrated</p>
           </motion.div>
 
           <motion.div 
@@ -45,9 +45,9 @@ export function Metrics() {
             className="glass-panel p-10 rounded-3xl"
           >
             <div className="text-5xl md:text-6xl font-heading font-black text-transparent bg-clip-text bg-gradient-to-br from-emerald-accent to-premium-gold mb-3">
-              <Counter from={0} to={99} suffix="%" />
+              <Counter from={0} to={99} suffix=".98%" />
             </div>
-            <p className="text-frost-white/60 tracking-widest uppercase text-sm font-medium">Client Satisfaction</p>
+            <p className="text-frost-white/60 tracking-widest uppercase text-sm font-medium">Core Infrastructure Uptime</p>
           </motion.div>
 
           <motion.div 
@@ -58,27 +58,27 @@ export function Metrics() {
             className="glass-panel p-10 rounded-3xl"
           >
             <div className="text-5xl md:text-6xl font-heading font-black text-transparent bg-clip-text bg-gradient-to-br from-emerald-accent to-premium-gold mb-3">
-              <Counter from={0} to={300} suffix="%" />
+              <Counter from={0} to={2} suffix="B+" />
             </div>
-            <p className="text-frost-white/60 tracking-widest uppercase text-sm font-medium">Average Growth</p>
+            <p className="text-frost-white/60 tracking-widest uppercase text-sm font-medium">Revenue Generated for Clients ($)</p>
           </motion.div>
         </div>
       </div>
-    </section>
+    </article>
   );
 }
 
 const testimonials = [
   {
-    quote: "Istanyx entirely redefined our digital presence. Their ability to blend architectural beauty with deeply intelligent AI systems is unmatched.",
-    author: "Elena Vance",
-    role: "CEO, Nexus Innovations"
+    quote: "Istanyx completely re-engineered our operational pipeline. Their cognitive integration layer automated key compliance auditing workflows, reducing our audit cycle time by 60% while maintaining absolute security posture.",
+    author: "Sarah Jenkins",
+    role: "Chief Technology Officer, Aether Labs"
   }
 ];
 
 export function Testimonials() {
   return (
-    <section className="py-24 bg-obsidian relative overflow-hidden flex items-center justify-center">
+    <aside aria-label="Testimonials" className="py-24 bg-obsidian relative overflow-hidden flex items-center justify-center">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-midnight-emerald/30 via-obsidian to-obsidian"></div>
       
       <div className="container mx-auto px-6 md:px-12 relative z-10 max-w-4xl text-center">
@@ -98,6 +98,6 @@ export function Testimonials() {
           </div>
         </motion.div>
       </div>
-    </section>
+    </aside>
   );
 }

@@ -37,11 +37,11 @@ export default function Template({ children }: { children: React.ReactNode }) {
 
         {/* Soft spatial fade — content reveal */}
         <motion.div
-          initial={{ y: 8, filter: "blur(2px)" }}
-          animate={{ y: 0, filter: "blur(0px)" }}
-          exit={{ y: -4, filter: "blur(1px)" }}
+          initial={{ y: 8 }}
+          animate={{ y: 0 }}
+          exit={{ y: -4 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          style={{ willChange: "transform, filter" }}
+          style={{ willChange: "transform" }}
         >
           {children}
         </motion.div>

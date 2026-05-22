@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { RevealText } from "./RevealText";
+import { MagneticButton } from "./MagneticButton";
 
 export function CTA() {
   return (
@@ -17,27 +18,28 @@ export function CTA() {
           staggerDelay={0.07}
           className="text-5xl md:text-7xl lg:text-[8rem] font-heading font-black tracking-tight text-frost-white mb-10"
         >
-          Let&apos;s build the future.
+          Scale your digital infrastructure.
         </RevealText>
 
-        <Link href="/contact" className="inline-block">
-          <motion.button
-            data-cursor="button"
-            initial={{ opacity: 0, scale: 0.9, filter: "blur(4px)" }}
-            whileInView={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.3, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="interactive group relative px-10 py-5 rounded-full bg-premium-gold text-obsidian font-heading font-bold text-lg tracking-[0.18em] uppercase overflow-hidden shadow-[0_0_40px_rgba(214,179,106,0.3)] hover:shadow-[0_0_60px_rgba(214,179,106,0.6)] transition-all duration-500"
-          >
-            <div className="absolute inset-0 bg-white/20 translate-y-[100%] group-hover:translate-y-0 transition-transform duration-500 ease-in-out"></div>
-            <span className="relative z-10 flex items-center gap-4">
-              Initiate Sequence
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="transform group-hover:translate-x-2 transition-transform duration-300">
-                <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </span>
-          </motion.button>
-        </Link>
+        <MagneticButton magneticStrength={8} className="inline-block mt-4">
+          <Link href="/contact" className="inline-block">
+            <motion.button
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className="interactive group relative px-10 py-5 rounded-full bg-premium-gold text-obsidian font-heading font-bold text-lg tracking-[0.18em] uppercase overflow-hidden shadow-[0_0_40px_rgba(214,179,106,0.3)] hover:shadow-[0_0_60px_rgba(214,179,106,0.6)] hover:border-premium-gold transition-all duration-500"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-in-out pointer-events-none"></div>
+              <span className="relative z-10 flex items-center gap-4">
+                Initiate Sequence
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="transform group-hover:translate-x-2 transition-transform duration-300">
+                  <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </span>
+            </motion.button>
+          </Link>
+        </MagneticButton>
       </div>
     </section>
   );
@@ -46,16 +48,12 @@ export function CTA() {
 export function Footer() {
   return (
     <footer className="bg-obsidian relative overflow-hidden pt-20 pb-8 border-t border-premium-gold/10">
-      <div className="absolute bottom-[-10%] left-1/2 -translate-x-1/2 -z-10 text-[19vw] font-heading font-black text-frost-white/5 pointer-events-none select-none tracking-tighter whitespace-nowrap" style={{ opacity: 0.04 }}>
-        ISTANYX
-      </div>
-
       <div className="container mx-auto px-6 md:px-12 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-24">
           <div className="col-span-1 md:col-span-2">
             <h3 className="font-heading font-bold text-2xl tracking-widest text-frost-white mb-6">ISTANYX</h3>
             <p className="text-frost-white/60 font-light max-w-sm">
-              Engineering intelligent digital experiences for the future of business.
+              An elite digital engineering agency delivering Next.js-powered applications, hyper-scalable cloud infrastructure, and cognitive AI architectures that generate measurable ROI for global enterprises.
             </p>
           </div>
           <div>
