@@ -74,13 +74,9 @@ const techStack = [
 
 /* ─── Tech Pill Component ─── */
 function TechPill({ tech }: { tech: { name: string; svg: string } }) {
-  const [isHovered, setIsHovered] = useState(false);
   return (
-    <motion.div
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="flex-shrink-0 flex items-center gap-3 px-5 py-3 rounded-xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-sm hover:border-emerald-accent/30 hover:bg-white/[0.05] transition-all duration-500 group cursor-default hover:-translate-y-1 hover:scale-105"
-      transition={{ type: "spring", stiffness: 400, damping: 25 }}
+    <div
+      className="relative flex-shrink-0 flex items-center gap-3 px-5 py-3 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:border-emerald-accent/30 hover:bg-white/[0.05] transition-all duration-500 cursor-default hover:-translate-y-1 hover:scale-105 hover:shadow-[0_0_20px_rgba(43,170,122,0.12),inset_0_0.5px_0_rgba(255,255,255,0.06)]"
     >
       <div className="w-9 h-9 flex-shrink-0">
         <svg viewBox="0 0 24 24" className="w-full h-full drop-shadow-md" dangerouslySetInnerHTML={{ __html: tech.svg }} />
@@ -88,28 +84,23 @@ function TechPill({ tech }: { tech: { name: string; svg: string } }) {
       <span className="text-[10px] md:text-[11px] font-medium tracking-[0.18em] uppercase text-frost-white/80 transition-colors duration-400 whitespace-nowrap">
         {tech.name}
       </span>
-      {isHovered && (
-        <motion.div
-          className="absolute inset-0 rounded-xl pointer-events-none"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          style={{ boxShadow: "0 0 20px rgba(43,170,122,0.12), inset 0 0.5px 0 rgba(255,255,255,0.06)" }}
-        />
-      )}
-    </motion.div>
+    </div>
   );
 }
 
 /* ─── Marquee Row ─── */
 function MarqueeRow({ items, direction = "left", speed = 35 }: { items: typeof techStack[0]; direction?: "left" | "right"; speed?: number }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [offset, setOffset] = useState(0);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef(0);
   const rafRef = useRef(0);
   const targetSpeedMult = useRef(1);
   const currentSpeedMult = useRef(1);
 
   useEffect(() => {
     let lastTime = performance.now();
+    const loopWidth = items.length * 180;
+
     const tick = (now: number) => {
       const delta = (now - lastTime) / 1000;
       lastTime = now;
@@ -117,16 +108,21 @@ function MarqueeRow({ items, direction = "left", speed = 35 }: { items: typeof t
       // Smooth interpolation for speed multiplier
       currentSpeedMult.current += (targetSpeedMult.current - currentSpeedMult.current) * 5 * delta;
 
-      setOffset((prev) => {
-        const next = prev + speed * currentSpeedMult.current * delta;
-        return next;
-      });
+      offsetRef.current += speed * currentSpeedMult.current * delta;
+
+      // Apply transform directly to DOM — no React re-renders
+      if (innerRef.current) {
+        const tx = direction === "left"
+          ? -(offsetRef.current % loopWidth)
+          : (offsetRef.current % loopWidth) - loopWidth;
+        innerRef.current.style.transform = `translateX(${tx}px)`;
+      }
       
       rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [speed]);
+  }, [speed, direction, items.length]);
 
   // Duplicate items for seamless loop
   const doubled = [...items, ...items, ...items];
@@ -143,9 +139,9 @@ function MarqueeRow({ items, direction = "left", speed = 35 }: { items: typeof t
       <div className="absolute right-0 top-0 bottom-0 w-24 z-10 bg-gradient-to-l from-[#0d0f12] to-transparent pointer-events-none" />
 
       <div
+        ref={innerRef}
         className="flex gap-4"
         style={{
-          transform: `translateX(${direction === "left" ? -offset % (items.length * 180) : (offset % (items.length * 180)) - items.length * 180}px)`,
           willChange: "transform",
         }}
       >

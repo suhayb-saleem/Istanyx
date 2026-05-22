@@ -100,7 +100,7 @@ export function ProjectDetails({ project }: { project: ProjectData }) {
           {/* Quick Specifications Dashboard */}
           <motion.div 
             variants={itemVariants}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-8 border-y border-white/[0.08] bg-white/[0.01] backdrop-blur-3xl rounded-2xl px-6 md:px-10"
+            className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-8 border-y border-white/[0.08] bg-white/[0.03] backdrop-blur-md rounded-2xl px-6 md:px-10"
           >
             <div>
               <h4 className="text-premium-gold text-xs font-bold tracking-[0.2em] uppercase mb-2">Duration</h4>

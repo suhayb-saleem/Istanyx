@@ -115,29 +115,37 @@ function SegmentedRing({
   const segmentAngle = (Math.PI * 2) / segments;
   const arcAngle = segmentAngle * (1 - gapRatio);
 
+  const geometries = useMemo(() => {
+    return Array.from({ length: segments }).map((_, i) => {
+      const startAngle = i * segmentAngle;
+      const curve = new THREE.EllipseCurve(0, 0, radius, radius, startAngle, startAngle + arcAngle, false, 0);
+      const points = curve.getPoints(24);
+      return new THREE.BufferGeometry().setFromPoints(
+        points.map((p) => new THREE.Vector3(p.x, p.y, 0))
+      );
+    });
+  }, [radius, segments, gapRatio, segmentAngle, arcAngle]);
+
+  useEffect(() => {
+    return () => {
+      geometries.forEach((geo) => geo.dispose());
+    };
+  }, [geometries]);
+
   return (
     <group ref={groupRef} rotation={tilt}>
-      {Array.from({ length: segments }).map((_, i) => {
-        const startAngle = i * segmentAngle;
-        const curve = new THREE.EllipseCurve(0, 0, radius, radius, startAngle, startAngle + arcAngle, false, 0);
-        const points = curve.getPoints(24);
-        const geometry = new THREE.BufferGeometry().setFromPoints(
-          points.map((p) => new THREE.Vector3(p.x, p.y, 0))
-        );
-
-        return (
-          <line key={i}>
-            <bufferGeometry attach="geometry" {...geometry} />
-            <lineBasicMaterial
-              attach="material"
-              color={color}
-              transparent
-              opacity={0.6}
-              linewidth={1}
-            />
-          </line>
-        );
-      })}
+      {geometries.map((geometry, i) => (
+        <line key={i}>
+          <primitive object={geometry} attach="geometry" />
+          <lineBasicMaterial
+            attach="material"
+            color={color}
+            transparent
+            opacity={0.6}
+            linewidth={1}
+          />
+        </line>
+      ))}
       {/* Solid torus for emissive glow — reactive */}
       <mesh>
         <torusGeometry args={[radius, thickness, 12, 64]} />
@@ -590,7 +598,7 @@ export default function HeroCanvas() {
     return () => observer.disconnect();
   }, []);
 
-  // Suppress noisy runtime warnings from three.js/WebGL
+  // Track mouse movement
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -601,45 +609,9 @@ export default function HeroCanvas() {
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
-
-    try {
-      const gc = console as unknown as { warn?: (...args: unknown[]) => void };
-      const origWarn = gc.warn;
-
-      if (typeof origWarn === "function") {
-        const orig = origWarn as (...args: unknown[]) => void;
-        gc.warn = (...args: unknown[]) => {
-          try {
-            const message = String(args[0] || "");
-            if (
-              message.includes("THREE.Clock") ||
-              message.includes("WebGLProgram: Program Info Log") ||
-              message.includes("warning X4122")
-            ) {
-              return;
-            }
-          } catch {
-            // fallthrough
-          }
-          orig(...args);
-        };
-      }
-
-      return () => {
-        window.removeEventListener("mousemove", handleMouseMove);
-        try {
-          if (typeof origWarn === "function") {
-            (console as unknown as { warn?: (...args: unknown[]) => void }).warn = origWarn;
-          }
-        } catch {
-          // ignore
-        }
-      };
-    } catch {
-      return () => {
-        window.removeEventListener("mousemove", handleMouseMove);
-      };
-    }
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+    };
   }, []);
 
   const lastPointer = useRef({ x: 0, y: 0 });

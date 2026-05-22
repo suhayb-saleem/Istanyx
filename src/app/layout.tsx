@@ -4,7 +4,6 @@ import "./globals.css";
 import { AppShell } from "@/components/providers/AppShell";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
-import { CustomCursor } from "@/components/ui/CustomCursor";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/CTAFooter";
 import { EnvironmentSystem } from "@/components/ui/EnvironmentSystem";
@@ -93,7 +92,6 @@ export default function RootLayout({
             <AppShell>
               {/* Persistent environmental system — unified atmosphere across all pages */}
               <EnvironmentSystem />
-              <CustomCursor />
               <Navbar />
               {children}
               <Footer />

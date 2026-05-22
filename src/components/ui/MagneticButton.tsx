@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useCallback, useState, type ReactNode, type MouseEvent } from "react";
+import { useRef, useCallback, type ReactNode, type MouseEvent } from "react";
 import { motion, useSpring, useTransform } from "framer-motion";
 
 interface MagneticButtonProps {
@@ -26,7 +26,6 @@ export function MagneticButton({
   style,
 }: MagneticButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
 
   // Use framer-motion springs for fluid, cinematic movement
   const springConfig = { stiffness: 150, damping: 15, mass: 0.1 };
@@ -50,12 +49,9 @@ export function MagneticButton({
     [magneticStrength, x, y]
   );
 
-  const handleMouseEnter = useCallback(() => {
-    setIsHovered(true);
-  }, []);
+  const handleMouseEnter = useCallback(() => {}, []);
 
   const handleMouseLeave = useCallback(() => {
-    setIsHovered(false);
     x.set(0);
     y.set(0);
   }, [x, y]);

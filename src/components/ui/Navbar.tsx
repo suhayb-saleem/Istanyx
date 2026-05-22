@@ -36,7 +36,13 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 12);
+    const handleScroll = () => {
+      const scrolled = window.scrollY > 12;
+      setIsScrolled((prev) => {
+        if (prev !== scrolled) return scrolled;
+        return prev;
+      });
+    };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);

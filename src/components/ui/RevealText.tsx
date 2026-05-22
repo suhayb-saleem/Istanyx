@@ -91,7 +91,6 @@ export function RevealText({
             variants={wordVariants}
             className="inline-block"
             style={{
-              willChange: "transform, opacity, filter",
               marginRight: splitBy === "words" ? "0.3em" : undefined,
             }}
           >
@@ -147,7 +146,6 @@ export function RevealLine({
         delay,
         ease: [0.22, 1, 0.36, 1],
       }}
-      style={{ willChange: "transform, opacity, filter" }}
     >
       {children}
     </motion.div>

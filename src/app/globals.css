@@ -193,11 +193,11 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   66% { transform: translate(20vw, 65%); opacity: 0.1; }
 }
 
-.animate-streak-left { animation: streak-left 18s linear infinite; will-change: transform; }
-.animate-streak-right { animation: streak-right 22s linear infinite; will-change: transform; }
-.animate-particle-1 { animation: particle-float-1 16s ease-in-out infinite; will-change: transform, opacity; }
-.animate-particle-2 { animation: particle-float-2 20s ease-in-out 5s infinite; will-change: transform, opacity; }
-.animate-particle-3 { animation: particle-float-3 14s ease-in-out 2s infinite; will-change: transform, opacity; }
+.animate-streak-left { animation: streak-left 18s linear infinite; }
+.animate-streak-right { animation: streak-right 22s linear infinite; }
+.animate-particle-1 { animation: particle-float-1 16s ease-in-out infinite; }
+.animate-particle-2 { animation: particle-float-2 20s ease-in-out 5s infinite; }
+.animate-particle-3 { animation: particle-float-3 14s ease-in-out 2s infinite; }
 
 /* ═══════════════════════════════════════════
    LENIS SMOOTH SCROLLING

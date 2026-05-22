@@ -147,8 +147,8 @@ function ProjectCard({
       >
         <div
           onMouseMove={handleMouseMove}
-          className={`relative w-full h-full rounded-[1.5rem] overflow-hidden border backdrop-blur-3xl transition-all duration-1000 flex flex-col ${
-            isActive ? "border-premium-gold/25 bg-obsidian/80" : "border-transparent bg-obsidian/20"
+          className={`relative w-full h-full rounded-[1.5rem] overflow-hidden border transition-all duration-1000 flex flex-col ${
+            isActive ? "border-premium-gold/25 bg-obsidian/85 backdrop-blur-md" : "border-transparent bg-obsidian/45 backdrop-blur-none"
           }`}
           style={{
             boxShadow: isActive
