@@ -8,6 +8,7 @@ import { CustomCursor } from "@/components/ui/CustomCursor";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/CTAFooter";
 import { EnvironmentSystem } from "@/components/ui/EnvironmentSystem";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -63,6 +64,7 @@ export default function RootLayout({
             </AppShell>
           </SmoothScrollProvider>
         </ThemeProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
