@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
+import { siteConfig } from "@/lib/config";
 import { AppShell } from "@/components/providers/AppShell";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/CTAFooter";
 import { EnvironmentSystem } from "@/components/ui/EnvironmentSystem";
+import { ScrollTop } from "@/components/ui/ScrollTop";
+import { SchemaOrg } from "@/components/ui/SchemaOrg";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const inter = Inter({
@@ -22,27 +25,49 @@ const satoshi = Outfit({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://istanyx.com"),
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: "ISTANYX | Cognitive Systems & High-Fidelity Digital Engineering",
-    template: "%s | ISTANYX",
+    default: "Istanyx | AI Solutions & Web Development Agency",
+    template: "%s | Istanyx",
   },
-  description: "Istanyx engineers high-performance cognitive systems, advanced enterprise AI architectures, and cinematic, high-fidelity digital experiences for industry leaders.",
+  description: siteConfig.description,
   keywords: [
-    "Cognitive Systems",
-    "Enterprise AI",
-    "Digital Engineering Studio",
-    "Custom AI Solutions",
-    "High-Fidelity Interfaces",
-    "Istanyx",
-    "Software Architecture",
-    "Bespoke Digital Systems",
-    "Next.js Development",
-    "Interactive UI Design",
+    "AI solutions",
+    "web development",
+    "Gulf region",
+    "UAE",
+    "Saudi Arabia",
+    "digital agency",
+    "software development",
+    "automation",
+    "Next.js agency",
   ],
-  authors: [{ name: "Istanyx Engineering" }],
+  authors: [{ name: "Istanyx", url: siteConfig.url }],
   creator: "Istanyx",
   publisher: "Istanyx",
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteConfig.url,
+    title: "Istanyx | AI Solutions & Web Development Agency",
+    description: siteConfig.description,
+    siteName: siteConfig.name,
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Istanyx — AI Solutions & Web Development Agency",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Istanyx | AI Solutions & Web Development Agency",
+    description: siteConfig.description,
+    images: ["/og-image.jpg"],
+    creator: "@istanyx",
+  },
   robots: {
     index: true,
     follow: true,
@@ -54,28 +79,8 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  openGraph: {
-    title: "ISTANYX | Cognitive Systems & High-Fidelity Digital Engineering",
-    description: "Istanyx engineers high-performance cognitive systems, advanced enterprise AI architectures, and cinematic digital experiences.",
-    url: "https://istanyx.com",
-    siteName: "ISTANYX",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Istanyx - Engineering Intelligent Digital Systems",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "ISTANYX | Cognitive Systems & High-Fidelity Digital Engineering",
-    description: "Istanyx engineers high-performance cognitive systems, advanced enterprise AI architectures, and cinematic digital experiences.",
-    images: ["/og-image.jpg"],
-    creator: "@istanyx",
+  alternates: {
+    canonical: siteConfig.url,
   },
 };
 
@@ -87,11 +92,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${satoshi.variable}`}>
       <body className="antialiased bg-obsidian text-frost-white selection:bg-emerald-accent selection:text-frost-white">
+        <SchemaOrg />
         <ThemeProvider>
           <SmoothScrollProvider>
             <AppShell>
               {/* Persistent environmental system — unified atmosphere across all pages */}
               <EnvironmentSystem />
+              <ScrollTop />
               <Navbar />
               {children}
               <Footer />

@@ -3,7 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-const MIN_DURATION_MS = 1400;
+const MIN_DURATION_MS = 600;
 const LOADING_TEXT = "LOADING ISTANYX AI CORE";
 
 export function PageLoader({ onComplete }: { onComplete?: () => void }) {
@@ -40,7 +40,7 @@ export function PageLoader({ onComplete }: { onComplete?: () => void }) {
   useEffect(() => {
     const typeInterval = window.setInterval(() => {
       setTypedIndex((prev) => (prev < LOADING_TEXT.length ? prev + 1 : prev));
-    }, 70);
+    }, 40);
 
     const dotsInterval = window.setInterval(() => {
       setDotCount((prev) => (prev + 1) % 4);

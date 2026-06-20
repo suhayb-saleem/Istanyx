@@ -16,7 +16,7 @@ export function CTA() {
           delay={0}
           duration={0.9}
           staggerDelay={0.07}
-          className="text-5xl md:text-7xl lg:text-[8rem] font-heading font-black tracking-tight text-frost-white mb-10"
+          className="text-3xl sm:text-5xl md:text-7xl lg:text-[8rem] font-heading font-black tracking-tight text-frost-white mb-10"
         >
           Scale your digital infrastructure.
         </RevealText>

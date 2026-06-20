@@ -1,17 +1,44 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PageLoader } from "@/components/ui/PageLoader";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [ready, setReady] = useState(false);
+  /* Initialise state from sessionStorage — avoids calling setState in effect */
+  const [ready, setReady] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return sessionStorage.getItem("istanyx_loader_seen") === "true";
+  });
+
+  const [shouldShowLoader] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return sessionStorage.getItem("istanyx_loader_seen") !== "true";
+  });
+
   const [showMorph, setShowMorph] = useState(false);
+  const hardCapRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleComplete = useCallback(() => {
     setReady(true);
     setShowMorph(true);
   }, []);
+
+  /* ── Mark loader as seen + set hard cap on first visit ── */
+  useEffect(() => {
+    if (!shouldShowLoader) return;
+
+    sessionStorage.setItem("istanyx_loader_seen", "true");
+
+    // Hard cap: force-complete after 800ms regardless of animation state
+    hardCapRef.current = setTimeout(() => {
+      setReady(true);
+    }, 800);
+
+    return () => {
+      if (hardCapRef.current) clearTimeout(hardCapRef.current);
+    };
+  }, [shouldShowLoader]);
 
   useEffect(() => {
     if (!showMorph) return;
@@ -21,7 +48,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {!ready && <PageLoader onComplete={handleComplete} />}
+      {/* Loader overlay — sits on top, content always renders behind */}
+      {shouldShowLoader && !ready && <PageLoader onComplete={handleComplete} />}
+
       <AnimatePresence>
         {showMorph && (
           <motion.div
@@ -55,6 +84,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Content always renders — on first visit it's behind the loader overlay,
+          on repeat visits it appears instantly */}
       <AnimatePresence>
         {ready && (
           <motion.div
