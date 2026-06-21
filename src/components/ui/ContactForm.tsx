@@ -105,7 +105,7 @@ export function ContactForm() {
                 type="submit"
                 disabled={isSubmitting}
                 whileTap={{ scale: 0.98 }}
-                className="interactive group relative w-full py-4 mt-2 rounded-full bg-gradient-to-r from-emerald-accent to-emerald-accent/80 text-frost-white font-heading font-bold text-base tracking-[0.15em] uppercase overflow-hidden transition-all duration-500 hover:shadow-[0_0_40px_rgba(43,170,122,0.5)] hover:border-premium-gold/50 border border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
+                className="interactive group relative w-full py-4 mt-2 rounded-full bg-gradient-to-r from-emerald-accent to-emerald-accent/80 text-frost-white font-heading font-bold text-base tracking-[0.15em] uppercase overflow-hidden transition-all duration-500 hover:shadow-[0_0_40px_rgba(43,170,122,0.5)] hover:border-premium-gold/50 border border-transparent disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-premium-gold/30 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-in-out pointer-events-none"></div>
                 <span className="relative z-10 flex items-center justify-center gap-3">

@@ -10,32 +10,31 @@ gsap.registerPlugin(ScrollTrigger);
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.4,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Easing for cinematic momentum
+      lerp: 0.1, // Highly optimized linear interpolation for maximum responsiveness
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 0.85,
-      touchMultiplier: 2,
+      wheelMultiplier: 1.0,
     });
 
-    let frameId = 0;
+    // Synchronize Lenis update frames directly with GSAP's rendering ticker
+    const tick = (time: number) => {
+      lenis.raf(time * 1000); // GSAP uses seconds, Lenis expects milliseconds
+    };
+    gsap.ticker.add(tick);
 
-    function raf(time: number) {
-      lenis.raf(time);
-      frameId = requestAnimationFrame(raf);
-    }
+    // Disable lag smoothing to prevent scroll catches or frame jumps
+    gsap.ticker.lagSmoothing(0);
 
     const updateScrollTrigger = () => {
       ScrollTrigger.update();
     };
 
     lenis.on("scroll", updateScrollTrigger);
-    frameId = requestAnimationFrame(raf);
 
     return () => {
       lenis.off("scroll", updateScrollTrigger);
-      cancelAnimationFrame(frameId);
+      gsap.ticker.remove(tick);
       lenis.destroy();
     };
   }, []);

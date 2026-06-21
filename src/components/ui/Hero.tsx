@@ -100,15 +100,15 @@ export function Hero() {
               delay={0.5}
               duration={0.9}
               staggerDelay={0.06}
-              className="relative z-30 text-3xl md:text-5xl lg:text-6xl font-black font-heading leading-[0.96] tracking-[-0.04em] text-balance max-w-[20ch] pr-2 drop-shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
+              className="relative z-30 text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black font-heading leading-[0.96] tracking-[-0.04em] text-balance max-w-[20ch] pr-2 drop-shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
             >
-              Architecting the Next Era of Enterprise Intelligence.
+              Built for Scale. Powered by AI.
             </RevealText>
           </motion.div>
  
           <RevealLine delay={0.9} duration={0.8}>
-            <p className="text-base md:text-lg text-frost-white/60 max-w-xl font-light tracking-wide leading-relaxed">
-              Istanyx is an elite digital engineering agency. We build bespoke cognitive AI pipelines, hyper-optimized WebGL interfaces, and scalable enterprise architectures that drive measurable growth for global brands.
+            <p className="text-sm sm:text-base md:text-lg text-frost-white/60 max-w-xl font-light tracking-wide leading-relaxed">
+              We help businesses automate operations, launch digital products, and scale with AI — from strategy to production, end to end.
             </p>
           </RevealLine>
  
@@ -121,7 +121,7 @@ export function Hero() {
                   >
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-premium-gold/15 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-in-out pointer-events-none"></div>
                     <div className="absolute inset-0 bg-gradient-to-r from-emerald-accent via-emerald-accent to-emerald-accent opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none"></div>
-                    <span className="relative z-10">Initiate Sequence</span>
+                    <span className="relative z-10">Start Building →</span>
                   </button>
                 </Link>
               </MagneticButton>
@@ -132,7 +132,7 @@ export function Hero() {
                     className="interactive relative overflow-hidden group px-7 py-3.5 rounded-full border border-frost-white/20 text-frost-white text-sm font-medium tracking-[0.22em] uppercase hover:border-frost-white/50 hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] transition-all duration-500"
                   >
                     <div className="absolute inset-0 bg-frost-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
-                    <span className="relative z-10">Explore Work</span>
+                    <span className="relative z-10">See Our Work →</span>
                   </button>
                 </Link>
               </MagneticButton>

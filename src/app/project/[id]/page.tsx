@@ -174,7 +174,7 @@ export async function generateMetadata({
       title: `${project.name} Case Study | Istanyx`,
       description: project.description,
       type: "article",
-      url: `https://istanyx.com/project/${project.id}`,
+      url: `https://istanyx.dev/project/${project.id}`,
       images: [
         {
           url: project.image,

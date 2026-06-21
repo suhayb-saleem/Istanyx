@@ -37,7 +37,7 @@ export function Trust() {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ scale: 1.05, opacity: 1, filter: "drop-shadow(0 0 8px rgba(214, 179, 106, 0.4))" }}
-                className="text-xl md:text-2xl font-heading font-bold tracking-[0.18em] text-frost-white/60 hover:text-premium-gold transition-all duration-300 cursor-none"
+                className="text-base sm:text-xl md:text-2xl font-heading font-bold tracking-[0.18em] text-frost-white/60 hover:text-premium-gold transition-all duration-300 cursor-none"
               >
                 {partner}
               </motion.div>

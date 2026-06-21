@@ -1,7 +1,10 @@
 "use client";
 
+import { useState, useEffect } from "react";
+
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { RevealText } from "./RevealText";
 import { MagneticButton } from "./MagneticButton";
 
@@ -16,7 +19,7 @@ export function CTA() {
           delay={0}
           duration={0.9}
           staggerDelay={0.07}
-          className="text-5xl md:text-7xl lg:text-[8rem] font-heading font-black tracking-tight text-frost-white mb-10"
+          className="text-3xl sm:text-5xl md:text-7xl lg:text-[8rem] font-heading font-black tracking-tight text-frost-white mb-10"
         >
           Scale your digital infrastructure.
         </RevealText>
@@ -46,6 +49,15 @@ export function CTA() {
 }
 
 export function Footer() {
+  const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted || pathname?.startsWith("/admin")) return null;
+
   return (
     <footer className="bg-obsidian relative overflow-hidden pt-20 pb-8 border-t border-premium-gold/10">
       <div className="container mx-auto px-6 md:px-12 relative z-10">
@@ -59,7 +71,13 @@ export function Footer() {
           <div>
             <h4 className="text-emerald-accent text-sm font-medium tracking-[0.2em] uppercase mb-6">Navigation</h4>
             <ul className="space-y-4">
-              {[{ name: "Home", path: "/" }, { name: "Services", path: "/services" }, { name: "Work", path: "/work" }, { name: "Process", path: "/process" }, { name: "Company", path: "/about" }].map(item => (
+              {[
+                { name: "Home", path: "/" },
+                { name: "Services", path: "/services" },
+                { name: "Work", path: "/work" },
+                { name: "Process", path: "/process" },
+                { name: "Company", path: "/about" }
+              ].map(item => (
                 <li key={item.name}><Link href={item.path} className="interactive text-frost-white/70 hover:text-premium-gold transition-colors duration-300 text-sm tracking-wider uppercase">{item.name}</Link></li>
               ))}
             </ul>
