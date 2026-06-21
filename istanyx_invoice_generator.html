@@ -1,0 +1,352 @@
+
+<style>
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.inv-input{width:100%;font-size:13px;padding:6px 9px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);color:var(--color-text-primary);outline:none;box-sizing:border-box}
+.inv-input:focus{border-color:var(--color-border-primary);box-shadow:0 0 0 2px rgba(0,0,0,0.06)}
+.inv-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;display:block}
+.sec-hdr{font-size:11px;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:10px;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.item-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;border:0.5px solid var(--color-border-tertiary);margin-bottom:8px}
+.gen-btn{display:flex;align-items:center;gap:6px;padding:9px 18px;font-size:13px;font-weight:500;cursor:pointer;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);color:var(--color-text-primary)}
+.gen-btn:hover{background:var(--color-background-secondary)}
+.add-svc-btn{width:100%;padding:8px;font-size:12px;cursor:pointer;border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-secondary);display:flex;align-items:center;justify-content:center;gap:4px}
+.add-svc-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.del-btn{background:none;border:none;cursor:pointer;font-size:17px;line-height:1;color:var(--color-text-secondary);padding:0 2px}
+.del-btn:hover{color:var(--color-text-primary)}
+.tot-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px}
+.tot-final{display:flex;justify-content:space-between;align-items:center;padding:8px 0;margin-top:4px;font-size:15px;font-weight:500;color:var(--color-text-primary)}
+</style>
+
+<h2 class="sr-only">Istanyx invoice generator — fill in the left panel and click Generate PDF to download</h2>
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script>
+const {useState, useCallback} = React;
+
+const CURRENCIES = {USD:'$', AED:'AED\u00a0', SAR:'SAR\u00a0', PKR:'\u20a8\u00a0', GBP:'\u00a3', EUR:'\u20ac'};
+const PAY_TERMS = ['Net 7','Net 14','Net 30','Net 60','Due on Receipt','Advance Payment'];
+
+let uid = 2;
+
+function money(n, sym) {
+  return sym + Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function fmtDate(s) {
+  if(!s) return '\u2014';
+  return new Date(s+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});
+}
+
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function dueStr() { const d=new Date(); d.setDate(d.getDate()+30); return d.toISOString().slice(0,10); }
+function thisYear() { return new Date().getFullYear(); }
+
+const logoSvgStr = `<svg width="44" height="44" viewBox="-6 -6 112 112" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="plg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F2DC90"/><stop offset="100%" stop-color="#C9A84C"/></linearGradient><filter id="plf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="50,4 96,50 50,96 4,50" fill="none" stroke="url(#plg)" stroke-width="1.2"/><line x1="50" y1="4" x2="50" y2="-3" stroke="url(#plg)" stroke-width=".8"/><line x1="96" y1="50" x2="103" y2="50" stroke="url(#plg)" stroke-width=".8"/><line x1="50" y1="96" x2="50" y2="103" stroke="url(#plg)" stroke-width=".8"/><line x1="4" y1="50" x2="-3" y2="50" stroke="url(#plg)" stroke-width=".8"/><circle cx="50" cy="-3" r="2" fill="url(#plg)"/><circle cx="103" cy="50" r="2" fill="url(#plg)"/><circle cx="50" cy="103" r="2" fill="url(#plg)"/><circle cx="-3" cy="50" r="2" fill="url(#plg)"/><polygon points="50,22 78,50 50,78 22,50" fill="none" stroke="url(#plg)" stroke-width=".6" opacity=".4"/><circle cx="50" cy="50" r="17" fill="none" stroke="url(#plg)" stroke-width=".5" opacity=".35"/><polygon points="50,38 62,50 50,62 38,50" fill="url(#plg)" filter="url(#plf)" opacity=".9"/><circle cx="50" cy="50" r="3.5" fill="#FFFCE8"/></svg>`;
+
+function LogoMark({size}) {
+  return React.createElement('svg', {
+    width:size||36, height:size||36, viewBox:'-6 -6 112 112', xmlns:'http://www.w3.org/2000/svg', style:{flexShrink:0}
+  },
+    React.createElement('defs', null,
+      React.createElement('linearGradient', {id:'pvg',x1:'0%',y1:'0%',x2:'100%',y2:'100%'},
+        React.createElement('stop', {offset:'0%',stopColor:'#F2DC90'}),
+        React.createElement('stop', {offset:'100%',stopColor:'#C9A84C'})
+      ),
+      React.createElement('filter', {id:'pvf',x:'-50%',y:'-50%',width:'200%',height:'200%'},
+        React.createElement('feGaussianBlur', {stdDeviation:'2',result:'b'}),
+        React.createElement('feMerge', null,
+          React.createElement('feMergeNode', {in:'b'}),
+          React.createElement('feMergeNode', {in:'SourceGraphic'})
+        )
+      )
+    ),
+    React.createElement('polygon', {points:'50,4 96,50 50,96 4,50',fill:'none',stroke:'url(#pvg)',strokeWidth:'1.2'}),
+    React.createElement('line', {x1:'50',y1:'4',x2:'50',y2:'-3',stroke:'url(#pvg)',strokeWidth:'.8'}),
+    React.createElement('line', {x1:'96',y1:'50',x2:'103',y2:'50',stroke:'url(#pvg)',strokeWidth:'.8'}),
+    React.createElement('line', {x1:'50',y1:'96',x2:'50',y2:'103',stroke:'url(#pvg)',strokeWidth:'.8'}),
+    React.createElement('line', {x1:'4',y1:'50',x2:'-3',y2:'50',stroke:'url(#pvg)',strokeWidth:'.8'}),
+    React.createElement('circle', {cx:'50',cy:'-3',r:'2',fill:'url(#pvg)'}),
+    React.createElement('circle', {cx:'103',cy:'50',r:'2',fill:'url(#pvg)'}),
+    React.createElement('circle', {cx:'50',cy:'103',r:'2',fill:'url(#pvg)'}),
+    React.createElement('circle', {cx:'-3',cy:'50',r:'2',fill:'url(#pvg)'}),
+    React.createElement('polygon', {points:'50,22 78,50 50,78 22,50',fill:'none',stroke:'url(#pvg)',strokeWidth:'.6',opacity:'.4'}),
+    React.createElement('circle', {cx:'50',cy:'50',r:'17',fill:'none',stroke:'url(#pvg)',strokeWidth:'.5',opacity:'.35'}),
+    React.createElement('polygon', {points:'50,38 62,50 50,62 38,50',fill:'url(#pvg)',filter:'url(#pvf)',opacity:'.9'}),
+    React.createElement('circle', {cx:'50',cy:'50',r:'3.5',fill:'#FFFCE8'})
+  );
+}
+
+function App() {
+  const [invNum, setInvNum] = useState(`INV-${thisYear()}-001`);
+  const [issueDate, setIssueDate] = useState(todayStr);
+  const [dueDate, setDueDate] = useState(dueStr);
+  const [currency, setCurrency] = useState('USD');
+  const [payTerms, setPayTerms] = useState('Net 30');
+  const [clientName, setClientName] = useState('');
+  const [clientCo, setClientCo] = useState('');
+  const [clientEmail, setClientEmail] = useState('');
+  const [clientAddr, setClientAddr] = useState('');
+  const [items, setItems] = useState([{id:1,desc:'',qty:1,rate:''}]);
+  const [discAmt, setDiscAmt] = useState('');
+  const [taxRate, setTaxRate] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const sym = CURRENCIES[currency] || '$';
+  const subtotal = items.reduce((s,i) => s + (Number(i.qty)||0)*(Number(i.rate)||0), 0);
+  const disc = Math.min(Number(discAmt)||0, subtotal);
+  const discPct = subtotal > 0 && disc > 0 ? disc/subtotal*100 : 0;
+  const afterDisc = subtotal - disc;
+  const tax = afterDisc * ((Number(taxRate)||0)/100);
+  const total = afterDisc + tax;
+
+  const addItem = () => setItems(p => [...p, {id:uid++, desc:'', qty:1, rate:''}]);
+  const delItem = id => setItems(p => p.length > 1 ? p.filter(i => i.id !== id) : p);
+  const upItem = (id,k,v) => setItems(p => p.map(i => i.id===id ? {...i,[k]:v} : i));
+
+  const genPDF = useCallback(() => {
+    const rows = items.filter(i => i.desc||i.rate).map((item,idx) => {
+      const amt = (Number(item.qty)||1)*(Number(item.rate)||0);
+      return `<tr style="border-bottom:.5px solid #f0f0f0;${idx%2===1?'background:#fafafa':''}"><td style="padding:7px 12px;font-size:9pt;color:#0a0a14;font-weight:500">${item.desc||'Service '+(idx+1)}</td><td style="padding:7px 12px;font-size:9pt;color:#666;text-align:right">${Number(item.qty)||1}</td><td style="padding:7px 12px;font-size:9pt;color:#666;text-align:right">${money(Number(item.rate)||0,sym)}</td><td style="padding:7px 12px;font-size:9pt;color:#0a0a14;font-weight:600;text-align:right">${money(amt,sym)}</td></tr>`;
+    }).join('');
+
+    const totalsHTML = `<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:9pt;color:#555;border-bottom:.5px solid #f0f0f0"><span>Subtotal</span><span style="font-weight:500">${money(subtotal,sym)}</span></div>${disc>0?`<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:9pt;color:#2a7a4a;border-bottom:.5px solid #f0f0f0"><span>Discount (${discPct.toFixed(1)}%)</span><span style="font-weight:500">&minus;${money(disc,sym)}</span></div>`:''} ${tax>0?`<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:9pt;color:#555;border-bottom:.5px solid #f0f0f0"><span>Tax (${Number(taxRate)}%)</span><span style="font-weight:500">${money(tax,sym)}</span></div>`:''}<div style="display:flex;justify-content:space-between;padding:9px 12px;margin-top:4px;font-size:11pt;font-weight:700;background:#0a0a14;color:#C9A84C"><span>TOTAL DUE</span><span>${money(total,sym)}</span></div>`;
+
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Invoice ${invNum}</title><style>*{box-sizing:border-box;margin:0;padding:0}@page{size:A4;margin:0}body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{width:210mm;min-height:297mm;padding:14mm 16mm;display:flex;flex-direction:column;position:relative;overflow:hidden}</style></head><body><div class="page"><div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#8A6820,#C9A84C,#F2DC90,#C9A84C,#8A6820)"></div><div style="position:absolute;top:50%;right:10mm;transform:translateY(-50%) rotate(-28deg);font-size:80pt;font-weight:900;color:rgba(201,168,76,.04);letter-spacing:.1em;white-space:nowrap;pointer-events:none">INVOICE</div><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10mm;padding-top:5mm"><div style="display:flex;align-items:center;gap:10px">${logoSvgStr}<div><div style="font-size:19pt;font-weight:700;letter-spacing:.15em;color:#0a0a14">ISTANYX</div><div style="font-size:6.5pt;letter-spacing:.22em;text-transform:uppercase;color:#9A8060;margin-top:1px">Cognitive Systems &amp; Digital Engineering</div></div></div><div style="text-align:right"><div style="font-size:28pt;font-weight:300;letter-spacing:.18em;color:#C9A84C;text-transform:uppercase;line-height:1">Invoice</div><div style="font-size:8.5pt;color:#888;letter-spacing:.08em;margin-top:2px">${invNum}</div></div></div><div style="height:.7px;background:linear-gradient(90deg,#C9A84C,rgba(201,168,76,.1));margin-bottom:7mm"></div><div style="display:flex;gap:8mm;margin-bottom:7mm"><div style="flex:1"><div style="font-size:6.5pt;letter-spacing:.32em;text-transform:uppercase;color:#C9A84C;font-weight:600;margin-bottom:2mm">From</div><div style="font-size:10.5pt;font-weight:600;color:#0a0a14;margin-bottom:1mm">Istanyx</div><div style="font-size:8pt;color:#555;line-height:1.55">Sector I-9, Islamabad<br>Pakistan<br>hello@istanyx.com<br>istanyx.com</div></div><div style="flex:1"><div style="font-size:6.5pt;letter-spacing:.32em;text-transform:uppercase;color:#C9A84C;font-weight:600;margin-bottom:2mm">Billed To</div>${clientName?`<div style="font-size:10.5pt;font-weight:600;color:#0a0a14;margin-bottom:1mm">${clientName}</div>`:''}<div style="font-size:8pt;color:#555;line-height:1.55">${[clientCo,clientAddr,clientEmail].filter(Boolean).join('<br>')}</div></div><div style="min-width:52mm"><div style="font-size:6.5pt;letter-spacing:.32em;text-transform:uppercase;color:#C9A84C;font-weight:600;margin-bottom:2mm">Details</div><table style="font-size:8pt;color:#555;width:100%"><tr><td style="padding:1.5mm 0;color:#999">Invoice No</td><td style="text-align:right;font-weight:500;color:#0a0a14">${invNum}</td></tr><tr><td style="padding:1.5mm 0;color:#999">Issue Date</td><td style="text-align:right;font-weight:500;color:#0a0a14">${fmtDate(issueDate)}</td></tr><tr><td style="padding:1.5mm 0;color:#999">Due Date</td><td style="text-align:right;font-weight:500;color:#0a0a14">${fmtDate(dueDate)}</td></tr><tr><td style="padding:1.5mm 0;color:#999">Currency</td><td style="text-align:right;font-weight:500;color:#0a0a14">${currency}</td></tr><tr><td style="padding:1.5mm 0;color:#999">Payment</td><td style="text-align:right;font-weight:500;color:#0a0a14">${payTerms}</td></tr></table></div></div><div style="height:.5px;background:#e8e8e8;margin-bottom:5mm"></div><table style="width:100%;border-collapse:collapse;margin-bottom:5mm"><thead><tr style="background:#0a0a14"><th style="padding:7px 12px;font-size:7pt;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#C9A84C;text-align:left;width:50%">Description</th><th style="padding:7px 12px;font-size:7pt;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#C9A84C;text-align:right;width:12%">Qty</th><th style="padding:7px 12px;font-size:7pt;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#C9A84C;text-align:right;width:18%">Unit Price</th><th style="padding:7px 12px;font-size:7pt;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#C9A84C;text-align:right;width:20%">Amount</th></tr></thead><tbody>${rows}</tbody></table><div style="display:flex;justify-content:flex-end;margin-bottom:5mm"><div style="width:72mm">${totalsHTML}</div></div>${notes?`<div style="margin-bottom:5mm"><div style="font-size:6.5pt;letter-spacing:.32em;text-transform:uppercase;color:#C9A84C;font-weight:600;margin-bottom:2mm">Notes &amp; Terms</div><div style="font-size:8pt;color:#555;line-height:1.55;padding:7px 10px;border-left:2px solid rgba(201,168,76,.35);background:#fffdf7">${notes}</div></div>`:''}<div style="margin-top:auto;padding-top:5mm;border-top:.5px solid #e8e8e8;display:flex;justify-content:space-between;align-items:center"><div style="font-size:7.5pt;color:#aaa;line-height:1.6">Thank you for your business. Payment due by ${fmtDate(dueDate)}.<br>Questions? hello@istanyx.com &middot; istanyx.com</div><div style="text-align:right"><div style="font-size:9pt;font-weight:700;letter-spacing:.2em;color:#C9A84C">ISTANYX</div><div style="font-size:7.5pt;color:#aaa">${invNum}</div></div></div></div><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>`;
+
+    const blob = new Blob([html], {type:'text/html'});
+    const url = URL.createObjectURL(blob);
+    window.open(url,'_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }, [invNum,issueDate,dueDate,currency,payTerms,clientName,clientCo,clientEmail,clientAddr,items,disc,discPct,tax,total,subtotal,notes,sym,taxRate]);
+
+  const SCALE = 0.638;
+  const PW = 595, PH = 842;
+
+  const el = React.createElement;
+
+  const fld = (lbl, inp_el) => el('div', {style:{marginBottom:'8px'}},
+    el('label', {className:'inv-label'}, lbl),
+    inp_el
+  );
+
+  const inp = (val, onChange, extra={}) => el('input', {className:'inv-input', value:val, onChange:e=>onChange(e.target.value), ...extra});
+  const sel = (val, onChange, opts) => el('select', {className:'inv-input', value:val, onChange:e=>onChange(e.target.value), style:{cursor:'pointer'}},
+    opts.map(o => typeof o==='string' ? el('option',{key:o,value:o},o) : el('option',{key:o.v,value:o.v},o.l))
+  );
+
+  const previewItems = items.map((item,idx) => {
+    const amt = (Number(item.qty)||1)*(Number(item.rate)||0);
+    return el('tr', {key:item.id, style:{background:idx%2===1?'#fafafa':'#fff',borderBottom:'0.5px solid #f0f0f0'}},
+      el('td', {style:{padding:'6px 10px',fontSize:'8.5px',color:'#0a0a14',fontWeight:'500'}}, item.desc||`Service ${idx+1}`),
+      el('td', {style:{padding:'6px 10px',fontSize:'8.5px',color:'#666',textAlign:'right'}}, Number(item.qty)||1),
+      el('td', {style:{padding:'6px 10px',fontSize:'8.5px',color:'#666',textAlign:'right'}}, money(Number(item.rate)||0, sym)),
+      el('td', {style:{padding:'6px 10px',fontSize:'8.5px',color:'#0a0a14',fontWeight:'600',textAlign:'right'}}, money(amt, sym))
+    );
+  });
+
+  return el('div', null,
+
+    el('div', {style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 0',marginBottom:'16px',borderBottom:'0.5px solid var(--color-border-tertiary)'}},
+      el('div', {style:{display:'flex',alignItems:'center',gap:'10px'}},
+        el(LogoMark, {size:32}),
+        el('div', null,
+          el('div', {style:{fontSize:'14px',fontWeight:'500',letterSpacing:'0.1em',color:'var(--color-text-primary)'}}, 'ISTANYX'),
+          el('div', {style:{fontSize:'11px',color:'var(--color-text-secondary)'}}, 'Invoice Generator')
+        )
+      ),
+      el('button', {className:'gen-btn', onClick:genPDF},
+        el('i', {className:'ti ti-file-download', 'aria-hidden':'true'}), ' Generate PDF'
+      )
+    ),
+
+    el('div', {style:{display:'grid',gridTemplateColumns:'256px 1fr',gap:'20px',alignItems:'start'}},
+
+      el('div', null,
+
+        el('div', {style:{marginBottom:'20px'}},
+          el('div', {className:'sec-hdr'}, 'Invoice details'),
+          el('div', {style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginBottom:'8px'}},
+            fld('Invoice no.', inp(invNum, setInvNum, {placeholder:'INV-2025-001'})),
+            fld('Currency', sel(currency, setCurrency, Object.keys(CURRENCIES).map(c=>({v:c,l:c}))))
+          ),
+          el('div', {style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginBottom:'8px'}},
+            fld('Issue date', inp(issueDate, setIssueDate, {type:'date'})),
+            fld('Due date', inp(dueDate, setDueDate, {type:'date'}))
+          ),
+          fld('Payment terms', sel(payTerms, setPayTerms, PAY_TERMS))
+        ),
+
+        el('div', {style:{marginBottom:'20px'}},
+          el('div', {className:'sec-hdr'}, 'Billed to'),
+          fld('Contact name', inp(clientName, setClientName, {placeholder:'John Smith'})),
+          fld('Company', inp(clientCo, setClientCo, {placeholder:'Acme Corp'})),
+          fld('Email', inp(clientEmail, setClientEmail, {placeholder:'client@company.com', type:'email'})),
+          fld('Address / City', inp(clientAddr, setClientAddr, {placeholder:'Dubai, UAE'}))
+        ),
+
+        el('div', {style:{marginBottom:'20px'}},
+          el('div', {className:'sec-hdr'}, 'Services'),
+          items.map((item,idx) =>
+            el('div', {key:item.id, className:'item-card'},
+              el('div', {style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'7px'}},
+                el('span', {style:{fontSize:'11px',color:'var(--color-text-secondary)',fontWeight:'500'}}, `Service ${idx+1}`),
+                items.length > 1 && el('button', {className:'del-btn', onClick:()=>delItem(item.id), 'aria-label':'Remove'}, '\u00d7')
+              ),
+              fld('Description', inp(item.desc, v=>upItem(item.id,'desc',v), {placeholder:'e.g. Web Application Development'})),
+              el('div', {style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'6px'}},
+                fld('Qty', inp(String(item.qty), v=>upItem(item.id,'qty',v), {type:'number',min:'1',step:'1'})),
+                fld(`Rate (${sym.trim()})`, inp(String(item.rate), v=>upItem(item.id,'rate',v), {type:'number',min:'0',step:'0.01',placeholder:'0.00'}))
+              ),
+              (Number(item.qty)>0 && Number(item.rate)>0) && el('div', {style:{marginTop:'6px',textAlign:'right',fontSize:'12px',fontWeight:'500',color:'var(--color-text-primary)'}},
+                '= ', money((Number(item.qty)||1)*(Number(item.rate)||0), sym)
+              )
+            )
+          ),
+          items.length < 8 && el('button', {className:'add-svc-btn', onClick:addItem},
+            el('i', {className:'ti ti-plus', 'aria-hidden':'true'}), ' Add service'
+          )
+        ),
+
+        el('div', {style:{marginBottom:'20px'}},
+          el('div', {className:'sec-hdr'}, 'Discount & tax'),
+          fld(`Discount amount (${sym.trim()})`,
+            el('div', null,
+              inp(discAmt, setDiscAmt, {type:'number',min:'0',step:'0.01',placeholder:'0.00'}),
+              disc > 0 && subtotal > 0 && el('div', {style:{fontSize:'11px',color:'var(--color-text-success)',marginTop:'4px'}},
+                el('i', {className:'ti ti-tag',style:{fontSize:'12px'},'aria-hidden':'true'}),
+                ` ${discPct.toFixed(1)}% off \u2014 saves client ${money(disc,sym)}`
+              )
+            )
+          ),
+          fld('Tax rate (%)',
+            el('div', null,
+              inp(taxRate, setTaxRate, {type:'number',min:'0',max:'100',step:'0.1',placeholder:'0'}),
+              tax > 0 && el('div', {style:{fontSize:'11px',color:'var(--color-text-secondary)',marginTop:'4px'}},
+                `= ${money(tax,sym)} tax on ${money(afterDisc,sym)}`
+              )
+            )
+          )
+        ),
+
+        el('div', {style:{marginBottom:'20px',background:'var(--color-background-secondary)',borderRadius:'var(--border-radius-md)',padding:'12px',border:'0.5px solid var(--color-border-tertiary)'}},
+          el('div', {className:'tot-row'}, el('span',{style:{color:'var(--color-text-secondary)'}},'Subtotal'), el('span',null, money(subtotal,sym))),
+          disc > 0 && el('div', {className:'tot-row', style:{color:'var(--color-text-success)'}}, el('span',null,`Discount (${discPct.toFixed(1)}%)`), el('span',null,`\u2212${money(disc,sym)}`)),
+          tax > 0 && el('div', {className:'tot-row', style:{color:'var(--color-text-secondary)'}}, el('span',null,`Tax (${Number(taxRate)||0}%)`), el('span',null,money(tax,sym))),
+          el('div', {className:'tot-final'}, el('span',null,'Total due'), el('span',null,money(total,sym)))
+        ),
+
+        el('div', {style:{marginBottom:'20px'}},
+          el('div', {className:'sec-hdr'}, 'Notes'),
+          el('textarea', {className:'inv-input', style:{height:'70px',resize:'none',lineHeight:'1.5'}, value:notes, onChange:e=>setNotes(e.target.value), placeholder:'Bank details, payment instructions, or notes for the client...'})
+        )
+      ),
+
+      el('div', null,
+        el('div', {style:{fontSize:'11px',color:'var(--color-text-secondary)',marginBottom:'8px',textAlign:'right'}}, 'Live preview \u00b7 updates as you type'),
+        el('div', {style:{width:`${Math.round(PW*SCALE)}px`,height:`${Math.round(PH*SCALE)}px`,overflow:'hidden',boxShadow:'0 2px 20px rgba(0,0,0,0.15)',borderRadius:'2px',border:'0.5px solid var(--color-border-tertiary)'}},
+          el('div', {style:{width:`${PW}px`,height:`${PH}px`,transform:`scale(${SCALE})`,transformOrigin:'top left',background:'#fff',fontFamily:"'Helvetica Neue',Helvetica,Arial,sans-serif",padding:'40px 44px',display:'flex',flexDirection:'column',position:'relative',overflow:'hidden'}},
+
+            el('div', {style:{position:'absolute',top:0,left:0,right:0,height:'4px',background:'linear-gradient(90deg,#8A6820,#C9A84C,#F2DC90,#C9A84C,#8A6820)'}}),
+            el('div', {style:{position:'absolute',top:'50%',right:'20px',transform:'translateY(-50%) rotate(-28deg)',fontSize:'90px',fontWeight:900,color:'rgba(201,168,76,0.045)',letterSpacing:'0.1em',whiteSpace:'nowrap',pointerEvents:'none',userSelect:'none'}}, 'INVOICE'),
+
+            el('div', {style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:'26px',paddingTop:'10px'}},
+              el('div', {style:{display:'flex',alignItems:'center',gap:'10px'}},
+                el(LogoMark, {size:34}),
+                el('div', null,
+                  el('div', {style:{fontSize:'17px',fontWeight:'700',letterSpacing:'0.15em',color:'#0a0a14'}}, 'ISTANYX'),
+                  el('div', {style:{fontSize:'6.5px',letterSpacing:'0.22em',textTransform:'uppercase',color:'#9A8060',marginTop:'1px'}}, 'Cognitive Systems & Digital Engineering')
+                )
+              ),
+              el('div', {style:{textAlign:'right'}},
+                el('div', {style:{fontSize:'28px',fontWeight:300,letterSpacing:'0.18em',color:'#C9A84C',textTransform:'uppercase',lineHeight:1}}, 'Invoice'),
+                el('div', {style:{fontSize:'8px',color:'#999',letterSpacing:'0.08em',marginTop:'2px'}}, invNum)
+              )
+            ),
+
+            el('div', {style:{height:'0.7px',background:'linear-gradient(90deg,#C9A84C,rgba(201,168,76,0.1))',marginBottom:'18px'}}),
+
+            el('div', {style:{display:'flex',gap:'18px',marginBottom:'18px'}},
+              el('div', {style:{flex:1}},
+                el('div', {style:{fontSize:'6px',letterSpacing:'0.32em',textTransform:'uppercase',color:'#C9A84C',fontWeight:'600',marginBottom:'5px'}}, 'From'),
+                el('div', {style:{fontSize:'10px',fontWeight:'600',color:'#0a0a14',marginBottom:'3px'}}, 'Istanyx'),
+                el('div', {style:{fontSize:'8px',color:'#666',lineHeight:1.6}},
+                  'Sector I-9, Islamabad', el('br'), 'Pakistan', el('br'), 'hello@istanyx.com', el('br'), 'istanyx.com'
+                )
+              ),
+              el('div', {style:{flex:1}},
+                el('div', {style:{fontSize:'6px',letterSpacing:'0.32em',textTransform:'uppercase',color:'#C9A84C',fontWeight:'600',marginBottom:'5px'}}, 'Billed To'),
+                clientName && el('div', {style:{fontSize:'10px',fontWeight:'600',color:'#0a0a14',marginBottom:'3px'}}, clientName),
+                el('div', {style:{fontSize:'8px',color:'#666',lineHeight:1.6}},
+                  [clientCo,clientAddr,clientEmail].filter(Boolean).length > 0
+                    ? [clientCo,clientAddr,clientEmail].filter(Boolean).map((v,i) => el('span',{key:i}, v, el('br')))
+                    : el('span',{style:{color:'#ccc',fontStyle:'italic'}}, 'Client details appear here')
+                )
+              ),
+              el('div', {style:{minWidth:'125px'}},
+                el('div', {style:{fontSize:'6px',letterSpacing:'0.32em',textTransform:'uppercase',color:'#C9A84C',fontWeight:'600',marginBottom:'5px'}}, 'Details'),
+                el('table', {style:{fontSize:'7.5px',color:'#666',width:'100%',borderCollapse:'collapse'}},
+                  [['Invoice No',invNum],['Issue Date',fmtDate(issueDate)],['Due Date',fmtDate(dueDate)],['Currency',currency],['Payment',payTerms]].map(([k,v]) =>
+                    el('tr', {key:k},
+                      el('td', {style:{padding:'2px 0',color:'#aaa'}}, k),
+                      el('td', {style:{padding:'2px 0',textAlign:'right',fontWeight:'500',color:'#0a0a14'}}, v)
+                    )
+                  )
+                )
+              )
+            ),
+
+            el('div', {style:{height:'0.5px',background:'#e8e8e8',marginBottom:'13px'}}),
+
+            el('table', {style:{width:'100%',borderCollapse:'collapse',marginBottom:'13px'}},
+              el('thead', null,
+                el('tr', {style:{background:'#0a0a14'}},
+                  [['Description','left','50%'],['Qty','right','12%'],['Unit Price','right','18%'],['Amount','right','20%']].map(([h,a,w]) =>
+                    el('th', {key:h, style:{padding:'7px 10px',fontSize:'6.5px',fontWeight:'600',letterSpacing:'0.2em',textTransform:'uppercase',color:'#C9A84C',textAlign:a,width:w}}, h)
+                  )
+                )
+              ),
+              el('tbody', null, ...previewItems)
+            ),
+
+            el('div', {style:{display:'flex',justifyContent:'flex-end',marginBottom:'13px'}},
+              el('div', {style:{minWidth:'175px'}},
+                el('div', {style:{display:'flex',justifyContent:'space-between',padding:'4px 0',fontSize:'8.5px',color:'#555',borderBottom:'0.5px solid #f0f0f0'}},
+                  el('span',null,'Subtotal'), el('span',{style:{fontWeight:'500'}}, money(subtotal,sym))
+                ),
+                disc > 0 && el('div', {style:{display:'flex',justifyContent:'space-between',padding:'4px 0',fontSize:'8.5px',color:'#2a7a4a',borderBottom:'0.5px solid #f0f0f0'}},
+                  el('span',null,`Discount (${discPct.toFixed(1)}%)`), el('span',{style:{fontWeight:'500'}}, `\u2212${money(disc,sym)}`)
+                ),
+                tax > 0 && el('div', {style:{display:'flex',justifyContent:'space-between',padding:'4px 0',fontSize:'8.5px',color:'#555',borderBottom:'0.5px solid #f0f0f0'}},
+                  el('span',null,`Tax (${Number(taxRate)||0}%)`), el('span',{style:{fontWeight:'500'}}, money(tax,sym))
+                ),
+                el('div', {style:{display:'flex',justifyContent:'space-between',padding:'8px 12px',marginTop:'4px',fontSize:'11px',fontWeight:'700',background:'#0a0a14',color:'#C9A84C'}},
+                  el('span',null,'TOTAL DUE'), el('span',null, money(total,sym))
+                )
+              )
+            ),
+
+            notes && el('div', {style:{marginBottom:'12px'}},
+              el('div', {style:{fontSize:'6px',letterSpacing:'0.32em',textTransform:'uppercase',color:'#C9A84C',fontWeight:'600',marginBottom:'5px'}}, 'Notes & Terms'),
+              el('div', {style:{fontSize:'8px',color:'#555',lineHeight:1.55,padding:'7px 10px',borderLeft:'2px solid rgba(201,168,76,0.35)',background:'#fffdf7'}}, notes)
+            ),
+
+            el('div', {style:{marginTop:'auto',paddingTop:'13px',borderTop:'0.5px solid #e8e8e8',display:'flex',justifyContent:'space-between',alignItems:'center'}},
+              el('div', {style:{fontSize:'7px',color:'#bbb',lineHeight:1.6}},
+                'Thank you for your business. Payment due by ', fmtDate(dueDate), '.', el('br'), 'Questions? hello@istanyx.com \u00b7 istanyx.com'
+              ),
+              el('div', {style:{textAlign:'right'}},
+                el('div', {style:{fontSize:'8px',fontWeight:'700',letterSpacing:'0.2em',color:'#C9A84C'}}, 'ISTANYX'),
+                el('div', {style:{fontSize:'7px',color:'#bbb'}}, invNum)
+              )
+            )
+          )
+        )
+      )
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>

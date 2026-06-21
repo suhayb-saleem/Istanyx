@@ -102,13 +102,13 @@ export function Hero() {
               staggerDelay={0.06}
               className="relative z-30 text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black font-heading leading-[0.96] tracking-[-0.04em] text-balance max-w-[20ch] pr-2 drop-shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
             >
-              Built for the Gulf. Powered by AI.
+              Built for Scale. Powered by AI.
             </RevealText>
           </motion.div>
  
           <RevealLine delay={0.9} duration={0.8}>
             <p className="text-sm sm:text-base md:text-lg text-frost-white/60 max-w-xl font-light tracking-wide leading-relaxed">
-              We help Gulf businesses automate operations, launch digital products, and scale with AI — from strategy to production, end to end.
+              We help businesses automate operations, launch digital products, and scale with AI — from strategy to production, end to end.
             </p>
           </RevealLine>
  

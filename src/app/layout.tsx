@@ -34,9 +34,9 @@ export const metadata: Metadata = {
   keywords: [
     "AI solutions",
     "web development",
-    "Gulf region",
-    "UAE",
-    "Saudi Arabia",
+    "Custom software",
+    "Enterprise AI",
+    "Cloud solutions",
     "digital agency",
     "software development",
     "automation",
