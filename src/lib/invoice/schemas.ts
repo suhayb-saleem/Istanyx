@@ -70,6 +70,7 @@ export const invoiceFormSchema = z.object({
     status: z.boolean(),
     notes: z.boolean(),
     signature: z.boolean(),
+    footer: z.boolean(),
   }),
 });
 

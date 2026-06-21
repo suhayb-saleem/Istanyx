@@ -85,6 +85,7 @@ export interface Invoice {
     status: boolean;
     notes: boolean;
     signature: boolean;
+    footer: boolean;
   };
   createdAt: string;
   updatedAt: string;
@@ -114,9 +115,9 @@ export const DEFAULT_COMPANY_INFO: CompanyInfo = {
   address: 'Sector I-9',
   city: 'Islamabad',
   country: 'Pakistan',
-  email: 'hello@istanyx.com',
+  email: 'contact@istanyx.dev',
   phone: '',
-  website: 'istanyx.vercel.app',
+  website: 'istanyx.dev',
   logoUrl: '',
   signatureUrl: '',
 };

@@ -121,7 +121,7 @@ export function CompanySettingsForm() {
                   value={settings.email}
                   onChange={(e) => handleChange("email", e.target.value)}
                   className="inv-input"
-                  placeholder="hello@istanyx.com"
+                  placeholder="contact@istanyx.dev"
                 />
               </div>
               <div>
@@ -141,7 +141,7 @@ export function CompanySettingsForm() {
                 value={settings.website}
                 onChange={(e) => handleChange("website", e.target.value)}
                 className="inv-input"
-                placeholder="istanyx.vercel.app"
+                placeholder="istanyx.dev"
               />
             </div>
           </div>

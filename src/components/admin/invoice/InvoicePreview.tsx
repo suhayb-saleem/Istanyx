@@ -677,54 +677,56 @@ export function InvoicePreview() {
           )}
 
           {/* Footer */}
-          <div
-            style={{
-              marginTop: "auto",
-              paddingTop: "10px",
-              borderTop: "0.5px solid #e8e8e8",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-end",
-            }}
-          >
-            <div style={{ fontSize: "7px", color: "#bbb", lineHeight: 1.6 }}>
-              Thank you for your business.
-              {formData.visibleFields?.dueDate !== false && (
-                <> Payment due by {formatDate(formData.dueDate)}.</>
-              )}
-              {((formData.visibleFields?.companyEmail !== false && company.email) ||
-                (formData.visibleFields?.companyWebsite !== false && company.website)) && (
-                <>
-                  <br />
-                  Questions? {[
-                    formData.visibleFields?.companyEmail !== false && company.email,
-                    formData.visibleFields?.companyWebsite !== false && company.website,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </>
-              )}
+          {formData.visibleFields?.footer !== false && (
+            <div
+              style={{
+                marginTop: "auto",
+                paddingTop: "10px",
+                borderTop: "0.5px solid #e8e8e8",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-end",
+              }}
+            >
+              <div style={{ fontSize: "7px", color: "#bbb", lineHeight: 1.6 }}>
+                Thank you for your business.
+                {formData.visibleFields?.dueDate !== false && (
+                  <> Payment due by {formatDate(formData.dueDate)}.</>
+                )}
+                {((formData.visibleFields?.companyEmail !== false && company.email) ||
+                  (formData.visibleFields?.companyWebsite !== false && company.website)) && (
+                  <>
+                    <br />
+                    Questions? {[
+                      formData.visibleFields?.companyEmail !== false && company.email,
+                      formData.visibleFields?.companyWebsite !== false && company.website,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </>
+                )}
+              </div>
+              <div style={{ textAlign: "right" }}>
+                {formData.visibleFields?.companyName !== false && (
+                  <div
+                    style={{
+                      fontSize: "8px",
+                      fontWeight: 700,
+                      letterSpacing: "0.2em",
+                      color: "#0F3D34",
+                    }}
+                  >
+                    {company.name?.toUpperCase() || "ISTANYX"}
+                  </div>
+                )}
+                {formData.visibleFields?.number !== false && (
+                  <div style={{ fontSize: "6.5px", color: "#bbb" }}>
+                    {formData.number}
+                  </div>
+                )}
+              </div>
             </div>
-            <div style={{ textAlign: "right" }}>
-              {formData.visibleFields?.companyName !== false && (
-                <div
-                  style={{
-                    fontSize: "8px",
-                    fontWeight: 700,
-                    letterSpacing: "0.2em",
-                    color: "#0F3D34",
-                  }}
-                >
-                  {company.name?.toUpperCase() || "ISTANYX"}
-                </div>
-              )}
-              {formData.visibleFields?.number !== false && (
-                <div style={{ fontSize: "6.5px", color: "#bbb" }}>
-                  {formData.number}
-                </div>
-              )}
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

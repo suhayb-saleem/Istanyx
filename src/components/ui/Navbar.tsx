@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatedLogo } from "./AnimatedLogo";
 import { MagneticButton } from "./MagneticButton";
 import { Menu, X, ChevronDown } from "lucide-react";
@@ -24,18 +24,12 @@ const navItems: NavItem[] = [
   { name: "Work", path: "/work" },
   { name: "Services", path: "/services" },
   { name: "About", path: "/about" },
-  { name: "Process", path: "/process" },
-  {
-    name: "Tools",
-    path: "/tools/invoice-generator",
-    subItems: [
-      { name: "Invoice Generator", path: "/tools/invoice-generator" }
-    ]
-  }
+  { name: "Process", path: "/process" }
 ];
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [hoveredPath, setHoveredPath] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -49,6 +43,41 @@ export function Navbar() {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Secret keystroke trigger to access invoice generator
+  useEffect(() => {
+    const buffer: { key: string; time: number }[] = [];
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const now = Date.now();
+      const recent = buffer.filter((item) => now - item.time <= 4000);
+
+      if (e.key && e.key.length === 1) {
+        recent.push({ key: e.key.toLowerCase(), time: now });
+      }
+
+      buffer.length = 0;
+      buffer.push(...recent);
+
+      const typed = buffer.map((item) => item.key).join("");
+      if (typed.includes("admintools")) {
+        buffer.length = 0;
+        router.push("/tools/invoice-generator");
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [router]);
 
   /* ── Logo interactive glow tracking ── */
   const logoAreaRef = useRef<HTMLAnchorElement>(null);

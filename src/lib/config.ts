@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: 'Istanyx',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://istanyx.vercel.app',
-  ogImage: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://istanyx.vercel.app'}/og-image.jpg`,
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://istanyx.dev',
+  ogImage: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://istanyx.dev'}/og-image.jpg`,
   description:
     'Istanyx helps businesses automate operations, build digital products, and scale with AI. From strategy to production — end to end.',
   links: {

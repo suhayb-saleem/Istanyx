@@ -540,35 +540,37 @@ export function InvoicePDF({ invoice }: InvoicePDFProps) {
         )}
 
         {/* Footer */}
-        <View style={s.footer}>
-          <View>
-            <Text style={s.footerLeft}>
-              Thank you for your business.
-              {invoice.visibleFields?.dueDate !== false && (
-                <> Payment due by {formatDate(invoice.dueDate)}.</>
-              )}
-            </Text>
-            {((invoice.visibleFields?.companyEmail !== false && invoice.companyInfo.email) ||
-              (invoice.visibleFields?.companyWebsite !== false && invoice.companyInfo.website)) && (
+        {invoice.visibleFields?.footer !== false && (
+          <View style={s.footer}>
+            <View>
               <Text style={s.footerLeft}>
-                Questions? {[
-                  invoice.visibleFields?.companyEmail !== false && invoice.companyInfo.email,
-                  invoice.visibleFields?.companyWebsite !== false && invoice.companyInfo.website
-                ].filter(Boolean).join(" · ")}
+                Thank you for your business.
+                {invoice.visibleFields?.dueDate !== false && (
+                  <> Payment due by {formatDate(invoice.dueDate)}.</>
+                )}
               </Text>
-            )}
+              {((invoice.visibleFields?.companyEmail !== false && invoice.companyInfo.email) ||
+                (invoice.visibleFields?.companyWebsite !== false && invoice.companyInfo.website)) && (
+                <Text style={s.footerLeft}>
+                  Questions? {[
+                    invoice.visibleFields?.companyEmail !== false && invoice.companyInfo.email,
+                    invoice.visibleFields?.companyWebsite !== false && invoice.companyInfo.website
+                  ].filter(Boolean).join(" · ")}
+                </Text>
+              )}
+            </View>
+            <View>
+              {invoice.visibleFields?.companyName !== false && (
+                <Text style={s.footerBrand}>
+                  {invoice.companyInfo.name.toUpperCase()}
+                </Text>
+              )}
+              {invoice.visibleFields?.number !== false && (
+                <Text style={s.footerNum}>{invoice.number}</Text>
+              )}
+            </View>
           </View>
-          <View>
-            {invoice.visibleFields?.companyName !== false && (
-              <Text style={s.footerBrand}>
-                {invoice.companyInfo.name.toUpperCase()}
-              </Text>
-            )}
-            {invoice.visibleFields?.number !== false && (
-              <Text style={s.footerNum}>{invoice.number}</Text>
-            )}
-          </View>
-        </View>
+        )}
       </Page>
     </Document>
   );

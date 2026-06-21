@@ -82,6 +82,7 @@ function InvoiceGeneratorContent() {
         status: true,
         notes: true,
         signature: true,
+        footer: true,
       },
     },
   });
@@ -204,6 +205,7 @@ function InvoiceGeneratorContent() {
           status: true,
           notes: true,
           signature: true,
+          footer: true,
         },
       });
       switchTab("new");
@@ -255,6 +257,7 @@ function InvoiceGeneratorContent() {
         status: true,
         notes: true,
         signature: true,
+        footer: true,
       },
     });
   }, [methods]);
