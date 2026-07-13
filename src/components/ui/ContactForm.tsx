@@ -11,23 +11,37 @@ export function ContactForm() {
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !email || !message) return;
 
     setIsSubmitting(true);
+    setError(null);
 
-    // Simulate high-tech secure connection lag
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, email, message }),
+      });
 
-    // Construct mailto link
-    const subject = encodeURIComponent("Istanyx Contact Form Submission");
-    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
-    window.location.href = `mailto:contact@istanyx.dev?subject=${subject}&body=${body}`;
+      const data = await res.json();
 
-    setIsSubmitting(false);
-    setIsSubmitted(true);
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to transmit message.");
+      }
+
+      setIsSubmitted(true);
+    } catch (err: any) {
+      console.error("Submission error:", err);
+      setError(err?.message || "An unexpected error occurred during uplink transmission.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const inputClasses = "w-full bg-transparent border-b-2 border-frost-white/20 pb-3 pt-2 text-frost-white text-base md:text-lg font-light tracking-wide focus:outline-none focus:border-premium-gold transition-colors duration-300 placeholder:text-frost-white/40";
@@ -100,6 +114,11 @@ export function ContactForm() {
                   <motion.div layoutId="formGlow" className="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-emerald-accent to-premium-gold shadow-[0_0_20px_rgba(214,179,106,0.6)]" />
                 )}
               </div>
+              {error && (
+                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-sm font-mono text-center">
+                  {error}
+                </div>
+              )}
 
               <motion.button 
                 type="submit"
@@ -129,9 +148,9 @@ export function ContactForm() {
                 <CheckCircle className="w-16 h-16 text-emerald-accent relative z-10 animate-pulse" />
               </div>
               <div>
-                <h3 className="text-frost-white font-heading font-bold text-2xl mb-3">Transmission Drafted</h3>
+                <h3 className="text-frost-white font-heading font-bold text-2xl mb-3">Transmission Sent</h3>
                 <p className="text-frost-white/60 max-w-md mx-auto text-base">
-                  Uplink established. Your default mail client should open with your message details. Send the draft to finish transmitting to <span className="text-premium-gold">contact@istanyx.dev</span>.
+                  Uplink established. Your message has been sent directly to the engineering team. We will review your transmission and establish a response link soon.
                 </p>
               </div>
               <button
@@ -139,6 +158,7 @@ export function ContactForm() {
                   setName("");
                   setEmail("");
                   setMessage("");
+                  setError(null);
                   setIsSubmitted(false);
                 }}
                 className="text-premium-gold/80 hover:text-premium-gold transition-colors text-sm font-medium tracking-wider uppercase mt-4"
